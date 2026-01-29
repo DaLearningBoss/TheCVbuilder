@@ -1,7 +1,7 @@
 # Requirements: TheCVbuilder
 
 **Defined:** 2026-01-29
-**Core Value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF — in one session, without friction.
+**Core Value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
 
 ## v1 Requirements
 
@@ -132,48 +132,48 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | TBD | Pending |
-| AUTH-02 | TBD | Pending |
-| AUTH-03 | TBD | Pending |
-| ONBD-01 | TBD | Pending |
-| ONBD-02 | TBD | Pending |
-| ONBD-03 | TBD | Pending |
-| ONBD-04 | TBD | Pending |
-| BUILD-01 | TBD | Pending |
-| BUILD-02 | TBD | Pending |
-| BUILD-03 | TBD | Pending |
-| BUILD-04 | TBD | Pending |
-| BUILD-05 | TBD | Pending |
-| BUILD-06 | TBD | Pending |
-| BUILD-07 | TBD | Pending |
-| AI-01 | TBD | Pending |
-| AI-02 | TBD | Pending |
-| AI-03 | TBD | Pending |
-| AI-04 | TBD | Pending |
-| AI-05 | TBD | Pending |
-| AI-06 | TBD | Pending |
-| ATS-01 | TBD | Pending |
-| ATS-02 | TBD | Pending |
-| ATS-03 | TBD | Pending |
-| TMPL-01 | TBD | Pending |
-| TMPL-02 | TBD | Pending |
-| TMPL-03 | TBD | Pending |
-| PREV-01 | TBD | Pending |
-| PREV-02 | TBD | Pending |
-| PREV-03 | TBD | Pending |
-| EXPT-01 | TBD | Pending |
-| EXPT-02 | TBD | Pending |
-| EXPT-03 | TBD | Pending |
-| MGMT-01 | TBD | Pending |
-| MGMT-02 | TBD | Pending |
-| MGMT-03 | TBD | Pending |
-| MGMT-04 | TBD | Pending |
+| AUTH-01 | Phase 2: Authentication | Pending |
+| AUTH-02 | Phase 2: Authentication | Pending |
+| AUTH-03 | Phase 2: Authentication | Pending |
+| ONBD-01 | Phase 11: Onboarding | Pending |
+| ONBD-02 | Phase 11: Onboarding | Pending |
+| ONBD-03 | Phase 11: Onboarding | Pending |
+| ONBD-04 | Phase 11: Onboarding | Pending |
+| BUILD-01 | Phase 3: Core CV Builder | Pending |
+| BUILD-02 | Phase 4: Builder Interactions | Pending |
+| BUILD-03 | Phase 3: Core CV Builder | Pending |
+| BUILD-04 | Phase 3: Core CV Builder | Pending |
+| BUILD-05 | Phase 3: Core CV Builder | Pending |
+| BUILD-06 | Phase 4: Builder Interactions | Pending |
+| BUILD-07 | Phase 3: Core CV Builder | Pending |
+| AI-01 | Phase 7: AI Bullet Improvement | Pending |
+| AI-02 | Phase 7: AI Bullet Improvement | Pending |
+| AI-03 | Phase 8: AI Analysis & Tailoring | Pending |
+| AI-04 | Phase 8: AI Analysis & Tailoring | Pending |
+| AI-05 | Phase 7: AI Bullet Improvement | Pending |
+| AI-06 | Phase 8: AI Analysis & Tailoring | Pending |
+| ATS-01 | Phase 9: ATS Optimization | Pending |
+| ATS-02 | Phase 9: ATS Optimization | Pending |
+| ATS-03 | Phase 9: ATS Optimization | Pending |
+| TMPL-01 | Phase 5: Templates & Preview | Pending |
+| TMPL-02 | Phase 5: Templates & Preview | Pending |
+| TMPL-03 | Phase 5: Templates & Preview | Pending |
+| PREV-01 | Phase 5: Templates & Preview | Pending |
+| PREV-02 | Phase 6: Export Pipeline | Pending |
+| PREV-03 | Phase 5: Templates & Preview | Pending |
+| EXPT-01 | Phase 6: Export Pipeline | Pending |
+| EXPT-02 | Phase 6: Export Pipeline | Pending |
+| EXPT-03 | Phase 6: Export Pipeline | Pending |
+| MGMT-01 | Phase 10: Multi-CV Management | Pending |
+| MGMT-02 | Phase 10: Multi-CV Management | Pending |
+| MGMT-03 | Phase 10: Multi-CV Management | Pending |
+| MGMT-04 | Phase 10: Multi-CV Management | Pending |
 
 **Coverage:**
 - v1 requirements: 36 total
-- Mapped to phases: 0
-- Unmapped: 36
+- Mapped to phases: 36
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-01-29*
-*Last updated: 2026-01-29 after initial definition*
+*Last updated: 2026-01-29 after roadmap creation*
