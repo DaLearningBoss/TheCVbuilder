@@ -1,0 +1,10 @@
+# Environment files
+.env
+.env.local
+.env.production
+
+# Docker volumes
+pgdata/
+
+# OS files
+.DS_Store
