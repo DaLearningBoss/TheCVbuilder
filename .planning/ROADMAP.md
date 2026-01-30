@@ -36,11 +36,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. PostgreSQL database is running with initial schema (users table, CVs table with JSONB content column) applied via Alembic migration
   4. Frontend can make an API call to the backend and receive a response (CORS configured)
   5. Both services deploy to Railway and the deployed app loads in a browser
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
+- [ ] 01-01-PLAN.md — Scaffold Next.js frontend with TailwindCSS and shadcn/ui
+- [ ] 01-02-PLAN.md — Scaffold FastAPI backend with PostgreSQL, Alembic, and health check
+- [ ] 01-03-PLAN.md — Wire frontend-backend integration with CORS
+- [ ] 01-04-PLAN.md — Railway deployment and production verification
 
 ### Phase 2: Authentication
 **Goal**: Users can create accounts and securely access their data across sessions
@@ -198,7 +200,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 
 | Phase | Plans Complete | Status | Completed |
 |-------|---------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/4 | Planned | - |
 | 2. Authentication | 0/TBD | Not started | - |
 | 3. Core CV Builder | 0/TBD | Not started | - |
 | 4. Builder Interactions | 0/TBD | Not started | - |
