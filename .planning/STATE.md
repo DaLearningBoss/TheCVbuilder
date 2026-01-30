@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-29)
 ## Current Position
 
 Phase: 1 of 11 (Foundation)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-01-30 -- Completed 01-02-PLAN.md (Backend API + Database Foundation)
+Last activity: 2026-01-30 -- Completed 01-03-PLAN.md (Frontend-Backend Integration)
 
-Progress: [██░░░░░░░░] ~5% (2/4 plans in Phase 1; 10 phases remaining)
+Progress: [███░░░░░░░] ~7% (3/4 plans in Phase 1; 10 phases remaining)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 6.5min
-- Total execution time: 0.2 hours
+- Total plans completed: 3
+- Average duration: 5min
+- Total execution time: 0.25 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 2/4 | 13min | 6.5min |
+| 01-foundation | 3/4 | 15min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (6min), 01-02 (7min)
-- Trend: Consistent ~6-7min per plan
+- Last 5 plans: 01-01 (6min), 01-02 (7min), 01-03 (2min)
+- Trend: Accelerating -- integration plan was fast due to clean scaffolds
 
 *Updated after each plan completion*
 
@@ -52,6 +52,9 @@ Recent decisions affecting current work:
 - [01-02]: UUID primary keys for users and cvs tables
 - [01-02]: JSON columns for CV content and section_order (flexible schema)
 - [01-02]: Manual Alembic migration; env.py overrides URL from pydantic-settings
+- [01-03]: Direct CORS via FastAPI middleware (not Next.js API proxy) per research recommendation
+- [01-03]: Generic typed apiClient<T> pattern for all future frontend-backend calls
+- [01-03]: .env.local gitignored; api.ts has hardcoded fallback URL
 
 ### Pending Todos
 
@@ -66,6 +69,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-30T11:48Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-01-30T11:52Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
