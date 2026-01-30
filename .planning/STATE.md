@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-29)
 ## Current Position
 
 Phase: 1 of 11 (Foundation)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In progress
-Last activity: 2026-01-30 -- Completed 01-01-PLAN.md (Frontend scaffold)
+Last activity: 2026-01-30 -- Completed 01-02-PLAN.md (Backend API + Database Foundation)
 
-Progress: [█░░░░░░░░░] ~2% (1/4 plans in Phase 1; 10 phases remaining)
+Progress: [██░░░░░░░░] ~5% (2/4 plans in Phase 1; 10 phases remaining)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 6min
-- Total execution time: 0.1 hours
+- Total plans completed: 2
+- Average duration: 6.5min
+- Total execution time: 0.2 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 1/4 | 6min | 6min |
+| 01-foundation | 2/4 | 13min | 6.5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (6min)
-- Trend: Baseline established
+- Last 5 plans: 01-01 (6min), 01-02 (7min)
+- Trend: Consistent ~6-7min per plan
 
 *Updated after each plan completion*
 
@@ -48,6 +48,10 @@ Recent decisions affecting current work:
 - [01-01]: TailwindCSS 4 uses @import/@theme inline syntax (no tailwind.config.ts)
 - [01-01]: shadcn/ui New York style with Neutral base, oklch color system
 - [01-01]: Component path: frontend/src/components/ui/, utility: frontend/src/lib/utils.ts
+- [01-02]: psycopg3 with postgresql+psycopg:// driver string (not psycopg2)
+- [01-02]: UUID primary keys for users and cvs tables
+- [01-02]: JSON columns for CV content and section_order (flexible schema)
+- [01-02]: Manual Alembic migration; env.py overrides URL from pydantic-settings
 
 ### Pending Todos
 
@@ -58,9 +62,10 @@ None yet.
 - [Research]: Railway EU-West deployment specifics need validation during Phase 1
 - [Research]: OpenAI EU data residency only covers data at rest, not inference -- monitor for Phase 7+
 - [Research]: Font file licensing (Inter, Roboto, Source Sans Pro, Liberation Sans) needs verification before Phase 5
+- [01-02]: Docker not available in dev environment -- user must run `docker compose up -d db && cd backend && alembic upgrade head` before first use
 
 ## Session Continuity
 
-Last session: 2026-01-30T11:46Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-01-30T11:48Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
