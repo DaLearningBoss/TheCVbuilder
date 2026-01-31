@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-29)
 ## Current Position
 
 Phase: 5 of 11 (Templates & Preview)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-01-31 -- Completed 05-01-PLAN.md (Template Type System & CVRenderer)
+Last activity: 2026-01-31 -- Completed 05-02-PLAN.md (Template Catalog & Customization UI)
 
-Progress: [██████████████████████████████░░] ~36% (Phase 1-4 complete, 05-01 done)
+Progress: [████████████████████████████████░] ~39% (Phase 1-4 complete, 05-01 + 05-02 done)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12
-- Average duration: 5min
-- Total execution time: ~63min
+- Total plans completed: 13
+- Average duration: 6min
+- Total execution time: ~78min
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [███████████████████████
 | 02-authentication | 2/2 | 10min | 5min |
 | 03-core-cv-builder | 3/3 | 11min | 3.7min |
 | 04-builder-interactions | 2/2 | 8min | 4min |
-| 05-templates-preview | 1/3 | 14min | 14min |
+| 05-templates-preview | 2/3 | 29min | 14.5min |
 
 **Recent Trend:**
-- Last 5 plans: 03-03 (4min), 04-01 (5min), 04-02 (3min), 05-01 (14min)
-- Trend: 05-01 longer due to 8 template configs + full renderer (13 files created)
+- Last 5 plans: 04-01 (5min), 04-02 (3min), 05-01 (14min), 05-02 (15min)
+- Trend: 05-02 similar to 05-01 due to 3 new UI components + API updates
 
 *Updated after each plan completion*
 
@@ -98,6 +98,9 @@ Recent decisions affecting current work:
 - [05-01]: All template-driven styles use inline CSS (not Tailwind) for instant template switching
 - [05-01]: System fonts only via ATS_SAFE_FONTS whitelist -- no web fonts, no custom font files (resolves font licensing concern)
 - [05-01]: CSS gradient strings for template thumbnails -- no image assets needed
+- [05-02]: Stylized thumbnail previews (gradient bg + mini page) instead of real CV renders for performance
+- [05-02]: Spacing presets (Compact/Normal/Generous) instead of individual sliders for simpler UX
+- [05-02]: Components fully controlled (no internal state) -- parent manages template_id and customization
 
 ### Pending Todos
 
@@ -108,11 +111,12 @@ None yet.
 - [01-04]: Railway deployment not verified -- user needs to manually deploy via Railway dashboard
 - [01-02]: Docker not available in dev environment -- user must run `docker compose up -d db && cd backend && alembic upgrade head` before first use
 - [04-01]: Alembic migration 002 (section_meta) needs to be applied when database is available
+- [05-02]: Alembic migration 003 (template_customization) needs to be applied when database is available
 - [Research]: OpenAI EU data residency only covers data at rest, not inference -- monitor for Phase 7+
 - [Research]: Font file licensing concern RESOLVED -- 05-01 uses only system fonts, no custom font files needed
 
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 05-01-PLAN.md (Template Type System & CVRenderer)
+Stopped at: Completed 05-02-PLAN.md (Template Catalog & Customization UI)
 Resume file: None
