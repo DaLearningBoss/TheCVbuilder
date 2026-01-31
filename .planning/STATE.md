@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-29)
 ## Current Position
 
 Phase: 3 of 11 (Core CV Builder)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-01-31 -- Completed 03-01-PLAN.md (CV CRUD API)
+Last activity: 2026-01-31 -- Completed 03-02-PLAN.md (CV Builder Wizard UI)
 
-Progress: [███████░░░] ~18% (Phase 1 + Phase 2 + 03-01 complete)
+Progress: [████████░░] ~21% (Phase 1 + Phase 2 + 03-01 + 03-02 complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 4min
-- Total execution time: ~32min
+- Total execution time: ~37min
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [███████░░░] ~18% (Phase 1 + Phase 2 + 03-01 compl
 |-------|-------|-------|----------|
 | 01-foundation | 4/4 | 20min | 5min |
 | 02-authentication | 2/2 | 10min | 5min |
-| 03-core-cv-builder | 1/3 | 2min | 2min |
+| 03-core-cv-builder | 2/3 | 7min | 3.5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-04 (5min), 02-01 (6min), 02-02 (4min), 03-01 (2min)
+- Last 5 plans: 02-01 (6min), 02-02 (4min), 03-01 (2min), 03-02 (5min)
 - Trend: Accelerating
 
 *Updated after each plan completion*
@@ -72,6 +72,10 @@ Recent decisions affecting current work:
 - [03-01]: Ownership check returns 404 (not 403) to avoid leaking CV existence to other users
 - [03-01]: Pydantic schemas inline in cvs.py following auth.py pattern
 - [03-01]: Partial update via model_dump(exclude_unset=True) for PUT endpoint
+- [03-02]: CVContent type in dedicated cv-types.ts as single source of truth for CV data structure
+- [03-02]: Section completion checks: personal needs name+email, experience needs company+title, skills needs 1 item
+- [03-02]: All section forms use controlled inputs with onUpdate callback (autosave deferred to 03-03)
+- [03-02]: Dynamic entries use crypto.randomUUID() for stable React keys
 
 ### Pending Todos
 
@@ -87,5 +91,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 03-01-PLAN.md (CV CRUD API) -- Phase 3 in progress
+Stopped at: Completed 03-02-PLAN.md (CV Builder Wizard UI) -- Phase 3 in progress
 Resume file: None
