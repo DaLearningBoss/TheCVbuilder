@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback } from "react";
+import ReactMarkdown from "react-markdown";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Trash2, X } from "lucide-react";
 import type { ExperienceEntry } from "@/lib/cv-types";
+
+const MD_SYNTAX = /[*_`\[]/;
 
 interface ExperienceSectionProps {
   data?: ExperienceEntry[];
@@ -211,26 +214,33 @@ export function ExperienceSection({
                 <div className="mt-4 space-y-2">
                   <Label>Key Achievements / Responsibilities</Label>
                   {(entry.bullets ?? []).map((bullet, bIdx) => (
-                    <div key={bIdx} className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-xs mt-0.5">
-                        -
-                      </span>
-                      <Input
-                        value={bullet}
-                        onChange={(e) =>
-                          updateBullet(entry.id, bIdx, e.target.value)
-                        }
-                        placeholder="Describe an achievement or responsibility..."
-                        className="flex-1"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeBullet(entry.id, bIdx)}
-                        className="p-1 rounded hover:bg-accent transition-colors"
-                        aria-label="Remove bullet"
-                      >
-                        <X className="h-3.5 w-3.5 text-muted-foreground" />
-                      </button>
+                    <div key={bIdx}>
+                      <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground text-xs mt-0.5">
+                          -
+                        </span>
+                        <Input
+                          value={bullet}
+                          onChange={(e) =>
+                            updateBullet(entry.id, bIdx, e.target.value)
+                          }
+                          placeholder="Describe an achievement or responsibility..."
+                          className="flex-1"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeBullet(entry.id, bIdx)}
+                          className="p-1 rounded hover:bg-accent transition-colors"
+                          aria-label="Remove bullet"
+                        >
+                          <X className="h-3.5 w-3.5 text-muted-foreground" />
+                        </button>
+                      </div>
+                      {bullet && MD_SYNTAX.test(bullet) && (
+                        <div className="mt-1 ml-4 rounded bg-muted px-3 py-1.5 text-sm prose prose-sm prose-neutral max-w-none [&>p]:m-0">
+                          <ReactMarkdown>{bullet}</ReactMarkdown>
+                        </div>
+                      )}
                     </div>
                   ))}
                   <Button
