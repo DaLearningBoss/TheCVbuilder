@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Project scaffolding, database schema, app shells for Next.js and FastAPI
 - [x] **Phase 2: Authentication** - Email signup/login with persistent sessions
-- [ ] **Phase 3: Core CV Builder** - Step-by-step guided flow with autosave and markdown editing
+- [x] **Phase 3: Core CV Builder** - Step-by-step guided flow with autosave and markdown editing
 - [ ] **Phase 4: Builder Interactions** - Drag-and-drop section reordering and undo/redo
 - [ ] **Phase 5: Templates & Preview** - ATS-safe template catalog with live split-screen preview
 - [ ] **Phase 6: Export Pipeline** - PDF and DOCX export with on-demand PDF preview
@@ -72,9 +72,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Backend CV CRUD API + frontend API client
-- [ ] 03-02-PLAN.md — Builder wizard UI with stepper, progress indicator, and all 7 section forms
-- [ ] 03-03-PLAN.md — Autosave, localStorage backup, and markdown rendering
+- [x] 03-01-PLAN.md — Backend CV CRUD API + frontend API client
+- [x] 03-02-PLAN.md — Builder wizard UI with stepper, progress indicator, and all 7 section forms
+- [x] 03-03-PLAN.md — Autosave, localStorage backup, and markdown rendering
 
 ### Phase 4: Builder Interactions
 **Goal**: Users have full control over CV structure with drag-and-drop and can safely experiment with undo/redo
@@ -203,7 +203,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 |-------|---------------|--------|-----------|
 | 1. Foundation | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
 | 2. Authentication | 2/2 | Complete | 2026-01-31 |
-| 3. Core CV Builder | 0/3 | Not started | - |
+| 3. Core CV Builder | 3/3 | Complete | 2026-01-31 |
 | 4. Builder Interactions | 0/TBD | Not started | - |
 | 5. Templates & Preview | 0/TBD | Not started | - |
 | 6. Export Pipeline | 0/TBD | Not started | - |
