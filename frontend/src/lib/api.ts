@@ -110,6 +110,7 @@ export interface CVResponse {
   title: string;
   target_role: string | null;
   template_id: string;
+  template_customization: Record<string, unknown>;
   content: Record<string, unknown>;
   section_order: string[];
   section_meta: Record<string, { hidden?: boolean; customLabel?: string }>;
@@ -124,6 +125,8 @@ export interface CVUpdatePayload {
   section_order?: string[];
   section_meta?: Record<string, { hidden?: boolean; customLabel?: string }>;
   target_role?: string;
+  template_id?: string;
+  template_customization?: Record<string, unknown>;
 }
 
 // ---------- CV API functions ----------

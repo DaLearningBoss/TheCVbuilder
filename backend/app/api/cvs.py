@@ -26,6 +26,8 @@ class CVUpdateRequest(BaseModel):
     section_order: list[str] | None = None
     section_meta: dict | None = None
     target_role: str | None = None
+    template_id: str | None = None
+    template_customization: dict | None = None
 
 
 class CVResponse(BaseModel):
@@ -34,6 +36,7 @@ class CVResponse(BaseModel):
     title: str
     target_role: str | None
     template_id: str
+    template_customization: dict
     content: dict
     section_order: list[str]
     section_meta: dict
