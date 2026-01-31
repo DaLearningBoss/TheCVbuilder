@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 1 Complete — ready for Phase 2
+**Current focus:** Phase 2 (Authentication) in progress
 
 ## Current Position
 
-Phase: 1 of 11 (Foundation) — COMPLETE
-Plan: 4 of 4 in current phase
-Status: Complete (Railway deployment deferred)
-Last activity: 2026-01-30 -- Completed Phase 1 (Foundation)
+Phase: 2 of 11 (Authentication)
+Plan: 1 of 2 in current phase
+Status: In progress
+Last activity: 2026-01-31 -- Completed 02-01-PLAN.md (Auth API)
 
-Progress: [█░░░░░░░░░] ~9% (Phase 1 complete; 10 phases remaining)
+Progress: [█████░░░░░] ~11% (Phase 1 complete, Phase 2 plan 1 of 2 done)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 5min
-- Total execution time: ~20min
+- Total execution time: ~26min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 4/4 | 20min | 5min |
+| 02-authentication | 1/2 | 6min | 6min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (6min), 01-02 (7min), 01-03 (2min), 01-04 (5min)
-- Trend: Stable -- infrastructure phase complete
+- Last 5 plans: 01-02 (7min), 01-03 (2min), 01-04 (5min), 02-01 (6min)
+- Trend: Stable
 
 *Updated after each plan completion*
 
@@ -58,6 +59,10 @@ Recent decisions affecting current work:
 - [01-04]: Multi-stage Docker build for frontend (Node 22 Alpine, standalone output)
 - [01-04]: Backend Dockerfile runs Alembic migrations on startup
 - [01-04]: Railway deployment deferred -- CLI auth not available in non-interactive session
+- [02-01]: UUID string-to-object conversion in get_current_user for cross-DB compatibility
+- [02-01]: Email normalized to lowercase on register and login for case-insensitive matching
+- [02-01]: Pydantic schemas inline in auth.py for V1 simplicity (not separate file)
+- [02-01]: 7-day token expiry, no refresh tokens for V1
 
 ### Pending Todos
 
@@ -72,6 +77,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-30
-Stopped at: Phase 1 complete, ready for Phase 2
+Last session: 2026-01-31
+Stopped at: Completed 02-01-PLAN.md (Auth API)
 Resume file: None
