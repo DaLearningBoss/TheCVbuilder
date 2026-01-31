@@ -101,3 +101,48 @@ export async function logoutUser(): Promise<void> {
 export async function getMe(): Promise<UserResponse> {
   return apiClient<UserResponse>("/auth/me");
 }
+
+// ---------- CV Interfaces ----------
+
+export interface CVResponse {
+  id: string;
+  user_id: string;
+  title: string;
+  target_role: string | null;
+  template_id: string;
+  content: Record<string, unknown>;
+  section_order: string[];
+  is_draft: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CVUpdatePayload {
+  title?: string;
+  content?: Record<string, unknown>;
+  section_order?: string[];
+  target_role?: string;
+}
+
+// ---------- CV API functions ----------
+
+export async function createCV(title?: string): Promise<CVResponse> {
+  return apiClient<CVResponse>("/cvs", {
+    method: "POST",
+    body: JSON.stringify({ title: title ?? "Untitled CV" }),
+  });
+}
+
+export async function getCV(cvId: string): Promise<CVResponse> {
+  return apiClient<CVResponse>(`/cvs/${cvId}`);
+}
+
+export async function updateCV(
+  cvId: string,
+  data: CVUpdatePayload
+): Promise<CVResponse> {
+  return apiClient<CVResponse>(`/cvs/${cvId}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
