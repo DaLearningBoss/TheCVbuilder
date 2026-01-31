@@ -85,10 +85,11 @@ Plans:
   2. User can hide a section and it disappears from the CV; unhiding restores it with content intact
   3. User can rename a section (e.g., "Work Experience" to "Professional Experience")
   4. User can undo the last change with Ctrl+Z/Cmd+Z and redo with Ctrl+Shift+Z/Cmd+Shift+Z
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 04-01: TBD
+- [ ] 04-01-PLAN.md — Section management: drag-and-drop reorder, hide/show, rename with @dnd-kit
+- [ ] 04-02-PLAN.md — Undo/redo system with history stack and keyboard shortcuts
 
 ### Phase 5: Templates & Preview
 **Goal**: Users can choose from professional ATS-safe templates and see their CV update live as they edit
@@ -204,7 +205,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 | 1. Foundation | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
 | 2. Authentication | 2/2 | Complete | 2026-01-31 |
 | 3. Core CV Builder | 3/3 | Complete | 2026-01-31 |
-| 4. Builder Interactions | 0/TBD | Not started | - |
+| 4. Builder Interactions | 0/2 | Not started | - |
 | 5. Templates & Preview | 0/TBD | Not started | - |
 | 6. Export Pipeline | 0/TBD | Not started | - |
 | 7. AI Bullet Improvement | 0/TBD | Not started | - |
