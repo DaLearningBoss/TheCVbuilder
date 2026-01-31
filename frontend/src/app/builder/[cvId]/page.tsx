@@ -27,7 +27,10 @@ import { ExperienceSection } from "@/components/builder/sections/experience-sect
 import { EducationSection } from "@/components/builder/sections/education-section";
 import { CertificationsSection } from "@/components/builder/sections/certifications-section";
 import { ProjectsSection } from "@/components/builder/sections/projects-section";
-import { Undo2, Redo2 } from "lucide-react";
+import { PreviewPanel } from "@/components/builder/preview-panel";
+import { TemplateDrawer } from "@/components/builder/template-drawer";
+import type { TemplateCustomization } from "@/lib/templates";
+import { Undo2, Redo2, Palette } from "lucide-react";
 
 // ---------- Completion checks ----------
 
@@ -154,6 +157,9 @@ export default function BuilderPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showRecoveryBanner, setShowRecoveryBanner] = useState(false);
+  const [templateId, setTemplateId] = useState<string>("corporate-classic");
+  const [templateCustomization, setTemplateCustomization] = useState<TemplateCustomization>({});
+  const [isTemplateDrawerOpen, setIsTemplateDrawerOpen] = useState(false);
 
   // Compute visible sections (exclude hidden)
   const visibleSections = useMemo(
@@ -175,6 +181,8 @@ export default function BuilderPage() {
       setContent(state.content);
       setSectionOrder(state.sectionOrder);
       setSectionMeta(state.sectionMeta);
+      setTemplateId(state.templateId);
+      setTemplateCustomization(state.templateCustomization);
       // Reset flag on next tick to allow future pushes
       setTimeout(() => { isUndoRedoRef.current = false; }, 0);
     },
@@ -183,6 +191,8 @@ export default function BuilderPage() {
       setContent(state.content);
       setSectionOrder(state.sectionOrder);
       setSectionMeta(state.sectionMeta);
+      setTemplateId(state.templateId);
+      setTemplateCustomization(state.templateCustomization);
       setTimeout(() => { isUndoRedoRef.current = false; }, 0);
     },
   });
@@ -192,6 +202,8 @@ export default function BuilderPage() {
   const { saveStatus } = useAutosave(cvId, content, sectionOrder as string[], {
     onSaveSuccess: clearBackup,
     sectionMeta,
+    templateId,
+    templateCustomization,
   });
 
   // Auth guard
@@ -221,15 +233,23 @@ export default function BuilderPage() {
             ? (data.section_meta as SectionMetaMap)
             : {};
 
+        const loadedTemplateId = data.template_id || "corporate-classic";
+        const loadedTemplateCustomization =
+          (data.template_customization as TemplateCustomization) || {};
+
         setContent(loadedContent);
         setSectionOrder(loadedOrder);
         setSectionMeta(loadedMeta);
+        setTemplateId(loadedTemplateId);
+        setTemplateCustomization(loadedTemplateCustomization);
 
         // Set initial baseline for undo history
         pushState({
           content: loadedContent,
           sectionOrder: loadedOrder,
           sectionMeta: loadedMeta,
+          templateId: loadedTemplateId,
+          templateCustomization: loadedTemplateCustomization,
         });
       })
       .catch((err) => {
@@ -264,7 +284,7 @@ export default function BuilderPage() {
         const now = Date.now();
         if (now - lastSnapshotRef.current > 1000) {
           lastSnapshotRef.current = now;
-          pushState({ content, sectionOrder, sectionMeta });
+          pushState({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
         }
       }
       setContent((prev) => ({
@@ -272,7 +292,7 @@ export default function BuilderPage() {
         [sectionKey]: data,
       }));
     },
-    [content, sectionOrder, sectionMeta, pushState]
+    [content, sectionOrder, sectionMeta, templateId, templateCustomization, pushState]
   );
 
   // Recovery handlers
@@ -293,18 +313,18 @@ export default function BuilderPage() {
     (newOrder: SectionKey[]) => {
       // Snapshot before reorder for undo
       if (!isUndoRedoRef.current) {
-        pushState({ content, sectionOrder, sectionMeta });
+        pushState({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
       }
       setSectionOrder(newOrder);
     },
-    [content, sectionOrder, sectionMeta, pushState]
+    [content, sectionOrder, sectionMeta, templateId, templateCustomization, pushState]
   );
 
   const handleToggleVisibility = useCallback(
     (key: SectionKey) => {
       // Snapshot before toggling for undo
       if (!isUndoRedoRef.current) {
-        pushState({ content, sectionOrder, sectionMeta });
+        pushState({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
       }
       setSectionMeta((prev) => {
         const current = prev[key] || {};
@@ -319,13 +339,13 @@ export default function BuilderPage() {
         setCurrentStep((prev) => Math.max(0, prev > 0 ? prev - 1 : 0));
       }
     },
-    [visibleSections, currentStep, sectionMeta, content, sectionOrder, pushState]
+    [visibleSections, currentStep, sectionMeta, content, sectionOrder, templateId, templateCustomization, pushState]
   );
 
   const handleRename = useCallback((key: SectionKey, newLabel: string) => {
     // Snapshot before renaming for undo
     if (!isUndoRedoRef.current) {
-      pushState({ content, sectionOrder, sectionMeta });
+      pushState({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
     }
     setSectionMeta((prev) => {
       const current = prev[key] || {};
@@ -346,7 +366,7 @@ export default function BuilderPage() {
       }
       return { ...prev, [key]: { ...current, customLabel: newLabel } };
     });
-  }, [content, sectionOrder, sectionMeta, pushState]);
+  }, [content, sectionOrder, sectionMeta, templateId, templateCustomization, pushState]);
 
   // Compute completed steps (using sectionOrder indices)
   const completedSteps = new Set<number>();
@@ -497,6 +517,14 @@ export default function BuilderPage() {
                 <Redo2 className="h-4 w-4" />
               </button>
             </div>
+            <button
+              onClick={() => setIsTemplateDrawerOpen(true)}
+              className="lg:hidden rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              title="Templates"
+              aria-label="Change template"
+            >
+              <Palette className="h-4 w-4" />
+            </button>
             <SaveStatusIndicator status={saveStatus} />
             <button
               onClick={() => router.push("/dashboard")}
@@ -518,27 +546,61 @@ export default function BuilderPage() {
         </div>
       </div>
 
-      {/* Main content */}
-      <div className="mx-auto max-w-7xl px-6 py-6">
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Section manager sidebar */}
-          <aside className="w-full md:w-[280px] shrink-0">
-            <SectionManager
+      {/* Main content -- split screen */}
+      <div className="mx-auto max-w-[1800px] px-6 py-6 flex-1 min-h-0">
+        <div className="flex gap-6 h-full">
+          {/* Left: Section manager + section form */}
+          <div className="flex flex-col md:flex-row gap-6 w-full lg:w-1/2 min-w-0">
+            <aside className="w-full md:w-[280px] shrink-0">
+              <SectionManager
+                sectionOrder={sectionOrder}
+                sectionMeta={sectionMeta}
+                currentStep={currentStep}
+                completedSteps={completedSteps}
+                onReorder={handleReorder}
+                onToggleVisibility={handleToggleVisibility}
+                onRename={handleRename}
+                onStepClick={handleStepClick}
+              />
+            </aside>
+            <div className="flex-1 min-w-0 overflow-y-auto">
+              {renderSection()}
+            </div>
+          </div>
+
+          {/* Right: Live preview (hidden on mobile/tablet, shown on lg+) */}
+          <div className="hidden lg:flex lg:w-1/2 min-w-0 flex-col border rounded-lg overflow-hidden bg-muted/30">
+            <PreviewPanel
+              content={content}
+              templateId={templateId}
+              customization={templateCustomization}
               sectionOrder={sectionOrder}
               sectionMeta={sectionMeta}
-              currentStep={currentStep}
-              completedSteps={completedSteps}
-              onReorder={handleReorder}
-              onToggleVisibility={handleToggleVisibility}
-              onRename={handleRename}
-              onStepClick={handleStepClick}
+              onOpenTemplateDrawer={() => setIsTemplateDrawerOpen(true)}
             />
-          </aside>
-
-          {/* Section content */}
-          <div className="flex-1 min-w-0">{renderSection()}</div>
+          </div>
         </div>
       </div>
+
+      {/* Template drawer overlay */}
+      <TemplateDrawer
+        isOpen={isTemplateDrawerOpen}
+        onClose={() => setIsTemplateDrawerOpen(false)}
+        selectedTemplateId={templateId}
+        customization={templateCustomization}
+        onSelectTemplate={(id) => {
+          if (!isUndoRedoRef.current) {
+            pushState({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
+          }
+          setTemplateId(id);
+        }}
+        onCustomizationChange={(custom) => {
+          if (!isUndoRedoRef.current) {
+            pushState({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
+          }
+          setTemplateCustomization(custom);
+        }}
+      />
     </main>
   );
 }

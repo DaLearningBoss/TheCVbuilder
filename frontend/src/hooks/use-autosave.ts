@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { updateCV } from "@/lib/api";
 import type { CVContent, SectionMetaMap } from "@/lib/cv-types";
+import type { TemplateCustomization } from "@/lib/templates";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -18,7 +19,12 @@ export function useAutosave(
   cvId: string | null,
   content: CVContent,
   sectionOrder: string[],
-  options?: { onSaveSuccess?: () => void; sectionMeta?: SectionMetaMap }
+  options?: {
+    onSaveSuccess?: () => void;
+    sectionMeta?: SectionMetaMap;
+    templateId?: string;
+    templateCustomization?: TemplateCustomization;
+  }
 ): { saveStatus: SaveStatus } {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
@@ -30,6 +36,8 @@ export function useAutosave(
   const contentRef = useRef(content);
   const sectionOrderRef = useRef(sectionOrder);
   const sectionMetaRef = useRef(options?.sectionMeta);
+  const templateIdRef = useRef(options?.templateId);
+  const templateCustomizationRef = useRef(options?.templateCustomization);
   const cvIdRef = useRef(cvId);
 
   // Keep refs up to date
@@ -37,9 +45,13 @@ export function useAutosave(
   contentRef.current = content;
   sectionOrderRef.current = sectionOrder;
   sectionMetaRef.current = options?.sectionMeta;
+  templateIdRef.current = options?.templateId;
+  templateCustomizationRef.current = options?.templateCustomization;
   cvIdRef.current = cvId;
 
   const sectionMeta = options?.sectionMeta;
+  const templateId = options?.templateId;
+  const templateCustomization = options?.templateCustomization;
 
   const doSave = useCallback(async () => {
     const id = cvIdRef.current;
@@ -61,6 +73,15 @@ export function useAutosave(
           { hidden?: boolean; customLabel?: string }
         >;
       }
+      // Include template fields if present
+      const tid = templateIdRef.current;
+      if (tid) {
+        payload.template_id = tid;
+      }
+      const tcust = templateCustomizationRef.current;
+      if (tcust && Object.keys(tcust).length > 0) {
+        payload.template_customization = tcust as Record<string, unknown>;
+      }
       await updateCV(id, payload);
       setSaveStatus("saved");
       onSaveSuccessRef.current?.();
@@ -78,7 +99,7 @@ export function useAutosave(
   useEffect(() => {
     if (!cvId) return;
 
-    const serialized = JSON.stringify({ content, sectionOrder, sectionMeta });
+    const serialized = JSON.stringify({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
 
     // Skip initial mount (no previous content yet)
     if (prevContentRef.current === "") {
@@ -103,7 +124,7 @@ export function useAutosave(
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [cvId, content, sectionOrder, sectionMeta, doSave]);
+  }, [cvId, content, sectionOrder, sectionMeta, templateId, templateCustomization, doSave]);
 
   // On unmount: fire final save if pending
   useEffect(() => {
@@ -126,6 +147,14 @@ export function useAutosave(
             string,
             { hidden?: boolean; customLabel?: string }
           >;
+        }
+        const tid = templateIdRef.current;
+        if (tid) {
+          payload.template_id = tid;
+        }
+        const tcust = templateCustomizationRef.current;
+        if (tcust && Object.keys(tcust).length > 0) {
+          payload.template_customization = tcust as Record<string, unknown>;
         }
         updateCV(id, payload).catch(() => {
           // Best-effort on unmount; localStorage backup covers this

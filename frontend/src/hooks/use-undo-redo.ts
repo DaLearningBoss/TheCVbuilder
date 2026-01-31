@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from "react";
 import type { CVContent, SectionKey, SectionMetaMap } from "@/lib/cv-types";
+import type { TemplateCustomization } from "@/lib/templates";
 
 // ---------- Types ----------
 
@@ -9,6 +10,8 @@ export interface UndoRedoState {
   content: CVContent;
   sectionOrder: SectionKey[];
   sectionMeta: SectionMetaMap;
+  templateId: string;
+  templateCustomization: TemplateCustomization;
 }
 
 export interface UseUndoRedoOptions {
