@@ -1,25 +1,49 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
+// ---------- Auth token helpers ----------
+
+function getAuthToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("access_token");
+}
+
+// ---------- Generic API client ----------
+
 export async function apiClient<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options?.headers as Record<string, string>),
+  };
+
+  const token = getAuthToken();
+  if (token && !headers["Authorization"]) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const response = await fetch(url, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
+    headers,
   });
 
   if (!response.ok) {
-    throw new Error(`API error: ${response.status} ${response.statusText}`);
+    const body = await response.json().catch(() => null);
+    const detail = body?.detail ?? `${response.status} ${response.statusText}`;
+    throw new Error(detail);
   }
+
+  // Handle 204 No Content
+  if (response.status === 204) return undefined as T;
 
   return response.json();
 }
+
+// ---------- Interfaces ----------
 
 export interface HealthResponse {
   status: string;
@@ -27,6 +51,53 @@ export interface HealthResponse {
   database: string;
 }
 
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+}
+
+export interface UserResponse {
+  id: string;
+  email: string;
+  full_name: string | null;
+  created_at: string;
+}
+
+// ---------- Health ----------
+
 export async function getHealth(): Promise<HealthResponse> {
   return apiClient<HealthResponse>("/health");
+}
+
+// ---------- Auth API functions ----------
+
+export async function registerUser(
+  email: string,
+  password: string,
+  full_name?: string
+): Promise<TokenResponse> {
+  return apiClient<TokenResponse>("/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ email, password, full_name }),
+  });
+}
+
+export async function loginUser(
+  email: string,
+  password: string
+): Promise<TokenResponse> {
+  return apiClient<TokenResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function logoutUser(): Promise<void> {
+  return apiClient<void>("/auth/logout", {
+    method: "POST",
+  });
+}
+
+export async function getMe(): Promise<UserResponse> {
+  return apiClient<UserResponse>("/auth/me");
 }
