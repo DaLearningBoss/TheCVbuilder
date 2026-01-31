@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { createCV } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,10 +12,12 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
+import { Plus } from "lucide-react";
 
 export default function DashboardPage() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
+  const [creating, setCreating] = useState(false);
 
   // Redirect unauthenticated users to login
   useEffect(() => {
@@ -22,6 +25,17 @@ export default function DashboardPage() {
       router.push("/login");
     }
   }, [user, isLoading, router]);
+
+  async function handleCreateCV() {
+    if (creating) return;
+    setCreating(true);
+    try {
+      const cv = await createCV();
+      router.push(`/builder/${cv.id}`);
+    } catch {
+      setCreating(false);
+    }
+  }
 
   if (isLoading) {
     return (
@@ -59,10 +73,14 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <p className="text-sm text-muted-foreground">
-            This is a placeholder dashboard. Your CV builder workspace will
-            appear here in a future update.
-          </p>
+          <Button
+            onClick={handleCreateCV}
+            disabled={creating}
+            className="w-full"
+          >
+            <Plus className="h-4 w-4" />
+            {creating ? "Creating..." : "Create New CV"}
+          </Button>
 
           <Button variant="outline" onClick={logout} className="w-full">
             Log out
