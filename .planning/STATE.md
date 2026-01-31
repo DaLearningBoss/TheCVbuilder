@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 4 (Builder Interactions) complete -- ready for Phase 5 (Templates & Preview)
+**Current focus:** Phase 5 (Templates & Preview) in progress
 
 ## Current Position
 
-Phase: 4 of 11 (Builder Interactions)
-Plan: 2 of 2 in current phase
-Status: Phase complete
-Last activity: 2026-01-31 -- Completed 04-02-PLAN.md (Undo/Redo)
+Phase: 5 of 11 (Templates & Preview)
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-01-31 -- Completed 05-01-PLAN.md (Template Type System & CVRenderer)
 
-Progress: [█████████████████████████████░░] ~33% (Phase 1-4 complete)
+Progress: [██████████████████████████████░░] ~36% (Phase 1-4 complete, 05-01 done)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
-- Average duration: 4min
-- Total execution time: ~49min
+- Total plans completed: 12
+- Average duration: 5min
+- Total execution time: ~63min
 
 **By Phase:**
 
@@ -31,10 +31,11 @@ Progress: [███████████████████████
 | 02-authentication | 2/2 | 10min | 5min |
 | 03-core-cv-builder | 3/3 | 11min | 3.7min |
 | 04-builder-interactions | 2/2 | 8min | 4min |
+| 05-templates-preview | 1/3 | 14min | 14min |
 
 **Recent Trend:**
-- Last 5 plans: 03-02 (5min), 03-03 (4min), 04-01 (5min), 04-02 (3min)
-- Trend: Consistent ~4min/plan
+- Last 5 plans: 03-03 (4min), 04-01 (5min), 04-02 (3min), 05-01 (14min)
+- Trend: 05-01 longer due to 8 template configs + full renderer (13 files created)
 
 *Updated after each plan completion*
 
@@ -93,6 +94,10 @@ Recent decisions affecting current work:
 - [04-02]: 1-second debounce threshold for content edit snapshots (coalesces rapid typing)
 - [04-02]: isUndoRedoRef flag with setTimeout(0) reset prevents restored state from re-entering history stack
 - [04-02]: Initial baseline pushed after CV load -- users can undo to last-saved state
+- [05-01]: Templates are data config objects, not React components -- single CVRenderer reads config
+- [05-01]: All template-driven styles use inline CSS (not Tailwind) for instant template switching
+- [05-01]: System fonts only via ATS_SAFE_FONTS whitelist -- no web fonts, no custom font files (resolves font licensing concern)
+- [05-01]: CSS gradient strings for template thumbnails -- no image assets needed
 
 ### Pending Todos
 
@@ -104,10 +109,10 @@ None yet.
 - [01-02]: Docker not available in dev environment -- user must run `docker compose up -d db && cd backend && alembic upgrade head` before first use
 - [04-01]: Alembic migration 002 (section_meta) needs to be applied when database is available
 - [Research]: OpenAI EU data residency only covers data at rest, not inference -- monitor for Phase 7+
-- [Research]: Font file licensing (Inter, Roboto, Source Sans Pro, Liberation Sans) needs verification before Phase 5
+- [Research]: Font file licensing concern RESOLVED -- 05-01 uses only system fonts, no custom font files needed
 
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 04-02-PLAN.md (Undo/Redo) -- Phase 4 complete
+Stopped at: Completed 05-01-PLAN.md (Template Type System & CVRenderer)
 Resume file: None
