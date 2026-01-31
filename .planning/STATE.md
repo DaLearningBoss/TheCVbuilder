@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 5 (Templates & Preview) in progress
+**Current focus:** Phase 5 (Templates & Preview) complete
 
 ## Current Position
 
 Phase: 5 of 11 (Templates & Preview)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-01-31 -- Completed 05-02-PLAN.md (Template Catalog & Customization UI)
+Plan: 3 of 3 in current phase
+Status: Phase complete
+Last activity: 2026-01-31 -- Completed 05-03-PLAN.md (Live Preview & Template Integration)
 
-Progress: [████████████████████████████████░] ~39% (Phase 1-4 complete, 05-01 + 05-02 done)
+Progress: [██████████████████████████████████████░░] ~42% (Phase 1-5 complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13
-- Average duration: 6min
-- Total execution time: ~78min
+- Total plans completed: 14
+- Average duration: 6.2min
+- Total execution time: ~86min
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [███████████████████████
 | 02-authentication | 2/2 | 10min | 5min |
 | 03-core-cv-builder | 3/3 | 11min | 3.7min |
 | 04-builder-interactions | 2/2 | 8min | 4min |
-| 05-templates-preview | 2/3 | 29min | 14.5min |
+| 05-templates-preview | 3/3 | 37min | 12.3min |
 
 **Recent Trend:**
-- Last 5 plans: 04-01 (5min), 04-02 (3min), 05-01 (14min), 05-02 (15min)
-- Trend: 05-02 similar to 05-01 due to 3 new UI components + API updates
+- Last 5 plans: 04-02 (3min), 05-01 (14min), 05-02 (15min), 05-03 (8min)
+- Trend: 05-03 faster than 05-01/05-02 (integration vs new components)
 
 *Updated after each plan completion*
 
@@ -101,6 +101,11 @@ Recent decisions affecting current work:
 - [05-02]: Stylized thumbnail previews (gradient bg + mini page) instead of real CV renders for performance
 - [05-02]: Spacing presets (Compact/Normal/Generous) instead of individual sliders for simpler UX
 - [05-02]: Components fully controlled (no internal state) -- parent manages template_id and customization
+- [05-03]: CSS transform scale-to-fit for preview panel (not iframe) -- lightweight, no cross-origin issues
+- [05-03]: ResizeObserver for responsive scale recalculation in preview
+- [05-03]: Custom slide-out drawer (no external UI library) with CSS transition
+- [05-03]: UndoRedoState extended with templateId and templateCustomization for full undo/redo of template changes
+- [05-03]: Mobile template access via header Palette button (preview hidden on mobile)
 
 ### Pending Todos
 
@@ -118,5 +123,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 05-02-PLAN.md (Template Catalog & Customization UI)
+Stopped at: Completed 05-03-PLAN.md (Live Preview & Template Integration) -- Phase 5 complete
 Resume file: None
