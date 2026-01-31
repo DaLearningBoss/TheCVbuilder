@@ -3,13 +3,19 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CV_SECTIONS, SECTION_LABELS, type SectionKey } from "@/lib/cv-types";
+import {
+  SECTION_LABELS,
+  type SectionKey,
+  type SectionMetaMap,
+  getSectionLabel,
+} from "@/lib/cv-types";
 
 interface BuilderStepperProps {
   steps: readonly SectionKey[];
   currentStep: number;
   onStepClick: (index: number) => void;
   completedSteps: Set<number>;
+  sectionMeta?: SectionMetaMap;
 }
 
 export function BuilderStepper({
@@ -17,17 +23,25 @@ export function BuilderStepper({
   currentStep,
   onStepClick,
   completedSteps,
+  sectionMeta,
 }: BuilderStepperProps) {
+  // Filter out hidden sections for display
+  const visibleSteps = sectionMeta
+    ? steps.filter((key) => !sectionMeta[key]?.hidden)
+    : steps;
+
   const isFirst = currentStep === 0;
-  const isLast = currentStep === steps.length - 1;
+  const isLast = currentStep === visibleSteps.length - 1;
 
   return (
     <div className="flex flex-col h-full">
       {/* Step list - vertical on desktop, horizontal scroll on mobile */}
       <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 flex-1">
-        {steps.map((key, index) => {
+        {visibleSteps.map((key, index) => {
           const isActive = index === currentStep;
-          const isCompleted = completedSteps.has(index);
+          // Use the global index from the full steps array for completion check
+          const globalIndex = Array.from(steps).indexOf(key);
+          const isCompleted = completedSteps.has(globalIndex);
 
           return (
             <button
@@ -57,7 +71,7 @@ export function BuilderStepper({
                   index + 1
                 )}
               </span>
-              <span>{SECTION_LABELS[key]}</span>
+              <span>{getSectionLabel(key, sectionMeta)}</span>
             </button>
           );
         })}

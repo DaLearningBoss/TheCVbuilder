@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { getCV, type CVResponse } from "@/lib/api";
 import {
   CV_SECTIONS,
-  SECTION_LABELS,
   type CVContent,
   type SectionKey,
+  type SectionMetaMap,
+  getSectionLabel,
   type ExperienceEntry,
   type EducationEntry,
   type CertificationEntry,
@@ -16,7 +17,7 @@ import {
 } from "@/lib/cv-types";
 import { useAutosave } from "@/hooks/use-autosave";
 import { useLocalBackup } from "@/hooks/use-local-backup";
-import { BuilderStepper } from "@/components/builder/builder-stepper";
+import { SectionManager } from "@/components/builder/section-manager";
 import { BuilderProgress } from "@/components/builder/builder-progress";
 import { PersonalDetailsSection } from "@/components/builder/sections/personal-details";
 import { SummarySection } from "@/components/builder/sections/summary-section";
@@ -143,21 +144,26 @@ export default function BuilderPage() {
 
   const [cvData, setCvData] = useState<CVResponse | null>(null);
   const [content, setContent] = useState<CVContent>({});
-  const [sectionOrder, setSectionOrder] = useState<string[]>([
+  const [sectionOrder, setSectionOrder] = useState<SectionKey[]>([
     ...CV_SECTIONS,
   ]);
+  const [sectionMeta, setSectionMeta] = useState<SectionMetaMap>({});
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showRecoveryBanner, setShowRecoveryBanner] = useState(false);
 
-  // Hooks
-  const { recoveredContent, clearBackup, hasBackup } = useLocalBackup(
-    cvId,
-    content
+  // Compute visible sections (exclude hidden)
+  const visibleSections = useMemo(
+    () => sectionOrder.filter((key) => !sectionMeta[key]?.hidden),
+    [sectionOrder, sectionMeta]
   );
-  const { saveStatus } = useAutosave(cvId, content, sectionOrder, {
+
+  // Hooks
+  const { recoveredContent, clearBackup } = useLocalBackup(cvId, content);
+  const { saveStatus } = useAutosave(cvId, content, sectionOrder as string[], {
     onSaveSuccess: clearBackup,
+    sectionMeta,
   });
 
   // Auth guard
@@ -179,7 +185,10 @@ export default function BuilderPage() {
         setCvData(data);
         setContent((data.content as CVContent) || {});
         if (data.section_order && data.section_order.length > 0) {
-          setSectionOrder(data.section_order);
+          setSectionOrder(data.section_order as SectionKey[]);
+        }
+        if (data.section_meta && Object.keys(data.section_meta).length > 0) {
+          setSectionMeta(data.section_meta as SectionMetaMap);
         }
       })
       .catch((err) => {
@@ -228,24 +237,70 @@ export default function BuilderPage() {
     setShowRecoveryBanner(false);
   }, [clearBackup]);
 
-  // Compute completed steps
+  // Section management handlers
+  const handleReorder = useCallback((newOrder: SectionKey[]) => {
+    setSectionOrder(newOrder);
+  }, []);
+
+  const handleToggleVisibility = useCallback(
+    (key: SectionKey) => {
+      setSectionMeta((prev) => {
+        const current = prev[key] || {};
+        const updated = { ...prev, [key]: { ...current, hidden: !current.hidden } };
+        // If currently viewing a hidden section, reset step
+        return updated;
+      });
+      // If the section being hidden is the current visible section, adjust step
+      const visibleIndex = visibleSections.indexOf(key);
+      if (visibleIndex === currentStep && !sectionMeta[key]?.hidden) {
+        // Section is being hidden, adjust currentStep
+        setCurrentStep((prev) => Math.max(0, prev > 0 ? prev - 1 : 0));
+      }
+    },
+    [visibleSections, currentStep, sectionMeta]
+  );
+
+  const handleRename = useCallback((key: SectionKey, newLabel: string) => {
+    setSectionMeta((prev) => {
+      const current = prev[key] || {};
+      if (!newLabel) {
+        // Clear custom label
+        const { customLabel, ...rest } = current;
+        // If no other meta, remove the key entirely
+        if (Object.keys(rest).length === 0 || (Object.keys(rest).length === 1 && !rest.hidden)) {
+          const updated = { ...prev, [key]: rest };
+          // Clean up empty entries
+          if (Object.keys(rest).length === 0) {
+            const { [key]: _, ...remaining } = updated;
+            return remaining as SectionMetaMap;
+          }
+          return updated;
+        }
+        return { ...prev, [key]: rest };
+      }
+      return { ...prev, [key]: { ...current, customLabel: newLabel } };
+    });
+  }, []);
+
+  // Compute completed steps (using sectionOrder indices)
   const completedSteps = new Set<number>();
-  CV_SECTIONS.forEach((key, index) => {
+  sectionOrder.forEach((key, index) => {
     if (isSectionComplete(key, content)) {
       completedSteps.add(index);
     }
   });
 
-  // Step click handler
+  // Step click handler (navigates within visible sections)
   const handleStepClick = (index: number) => {
-    if (index >= 0 && index < CV_SECTIONS.length) {
+    if (index >= 0 && index < visibleSections.length) {
       setCurrentStep(index);
     }
   };
 
-  // Render current section form
+  // Render current section form based on visible sections
   function renderSection() {
-    const sectionKey = CV_SECTIONS[currentStep];
+    const sectionKey = visibleSections[currentStep];
+    if (!sectionKey) return null;
 
     switch (sectionKey) {
       case "personal_details":
@@ -329,6 +384,8 @@ export default function BuilderPage() {
     );
   }
 
+  const currentSectionKey = visibleSections[currentStep];
+
   return (
     <main className="min-h-screen bg-background">
       {/* Recovery Banner */}
@@ -347,8 +404,10 @@ export default function BuilderPage() {
               {cvData?.title || "Untitled CV"}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Step {currentStep + 1} of {CV_SECTIONS.length}:{" "}
-              {SECTION_LABELS[CV_SECTIONS[currentStep]]}
+              Step {currentStep + 1} of {visibleSections.length}:{" "}
+              {currentSectionKey
+                ? getSectionLabel(currentSectionKey, sectionMeta)
+                : ""}
             </p>
           </div>
           <div className="flex items-center gap-4">
@@ -368,7 +427,7 @@ export default function BuilderPage() {
         <div className="mx-auto max-w-7xl">
           <BuilderProgress
             completed={completedSteps.size}
-            total={CV_SECTIONS.length}
+            total={visibleSections.length}
           />
         </div>
       </div>
@@ -376,13 +435,17 @@ export default function BuilderPage() {
       {/* Main content */}
       <div className="mx-auto max-w-7xl px-6 py-6">
         <div className="flex flex-col md:flex-row gap-6">
-          {/* Stepper sidebar */}
+          {/* Section manager sidebar */}
           <aside className="w-full md:w-[280px] shrink-0">
-            <BuilderStepper
-              steps={CV_SECTIONS}
+            <SectionManager
+              sectionOrder={sectionOrder}
+              sectionMeta={sectionMeta}
               currentStep={currentStep}
-              onStepClick={handleStepClick}
               completedSteps={completedSteps}
+              onReorder={handleReorder}
+              onToggleVisibility={handleToggleVisibility}
+              onRename={handleRename}
+              onStepClick={handleStepClick}
             />
           </aside>
 

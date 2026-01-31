@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { updateCV } from "@/lib/api";
-import type { CVContent } from "@/lib/cv-types";
+import type { CVContent, SectionMetaMap } from "@/lib/cv-types";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -18,7 +18,7 @@ export function useAutosave(
   cvId: string | null,
   content: CVContent,
   sectionOrder: string[],
-  options?: { onSaveSuccess?: () => void }
+  options?: { onSaveSuccess?: () => void; sectionMeta?: SectionMetaMap }
 ): { saveStatus: SaveStatus } {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
@@ -29,13 +29,17 @@ export function useAutosave(
   const onSaveSuccessRef = useRef(options?.onSaveSuccess);
   const contentRef = useRef(content);
   const sectionOrderRef = useRef(sectionOrder);
+  const sectionMetaRef = useRef(options?.sectionMeta);
   const cvIdRef = useRef(cvId);
 
   // Keep refs up to date
   onSaveSuccessRef.current = options?.onSaveSuccess;
   contentRef.current = content;
   sectionOrderRef.current = sectionOrder;
+  sectionMetaRef.current = options?.sectionMeta;
   cvIdRef.current = cvId;
+
+  const sectionMeta = options?.sectionMeta;
 
   const doSave = useCallback(async () => {
     const id = cvIdRef.current;
@@ -45,10 +49,19 @@ export function useAutosave(
     pendingRef.current = false;
 
     try {
-      await updateCV(id, {
+      const payload: Parameters<typeof updateCV>[1] = {
         content: contentRef.current as unknown as Record<string, unknown>,
         section_order: sectionOrderRef.current,
-      });
+      };
+      // Include section_meta if present
+      const meta = sectionMetaRef.current;
+      if (meta && Object.keys(meta).length > 0) {
+        payload.section_meta = meta as Record<
+          string,
+          { hidden?: boolean; customLabel?: string }
+        >;
+      }
+      await updateCV(id, payload);
       setSaveStatus("saved");
       onSaveSuccessRef.current?.();
 
@@ -65,7 +78,7 @@ export function useAutosave(
   useEffect(() => {
     if (!cvId) return;
 
-    const serialized = JSON.stringify({ content, sectionOrder });
+    const serialized = JSON.stringify({ content, sectionOrder, sectionMeta });
 
     // Skip initial mount (no previous content yet)
     if (prevContentRef.current === "") {
@@ -90,7 +103,7 @@ export function useAutosave(
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [cvId, content, sectionOrder, doSave]);
+  }, [cvId, content, sectionOrder, sectionMeta, doSave]);
 
   // On unmount: fire final save if pending
   useEffect(() => {
@@ -103,10 +116,18 @@ export function useAutosave(
         const id = cvIdRef.current;
         const c = contentRef.current;
         const so = sectionOrderRef.current;
-        updateCV(id, {
+        const meta = sectionMetaRef.current;
+        const payload: Parameters<typeof updateCV>[1] = {
           content: c as unknown as Record<string, unknown>,
           section_order: so,
-        }).catch(() => {
+        };
+        if (meta && Object.keys(meta).length > 0) {
+          payload.section_meta = meta as Record<
+            string,
+            { hidden?: boolean; customLabel?: string }
+          >;
+        }
+        updateCV(id, payload).catch(() => {
           // Best-effort on unmount; localStorage backup covers this
         });
       }
