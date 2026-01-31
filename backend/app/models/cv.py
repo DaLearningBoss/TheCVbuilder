@@ -26,6 +26,7 @@ class CV(SQLModel, table=True):
         ],
         sa_column=Column(JSON),
     )
+    section_meta: dict = Field(default_factory=dict, sa_column=Column(JSON))
     is_draft: bool = Field(default=True)
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)

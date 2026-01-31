@@ -112,6 +112,7 @@ export interface CVResponse {
   template_id: string;
   content: Record<string, unknown>;
   section_order: string[];
+  section_meta: Record<string, { hidden?: boolean; customLabel?: string }>;
   is_draft: boolean;
   created_at: string;
   updated_at: string;
@@ -121,6 +122,7 @@ export interface CVUpdatePayload {
   title?: string;
   content?: Record<string, unknown>;
   section_order?: string[];
+  section_meta?: Record<string, { hidden?: boolean; customLabel?: string }>;
   target_role?: string;
 }
 

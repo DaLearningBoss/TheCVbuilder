@@ -87,3 +87,18 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   certifications: "Certifications",
   projects: "Projects",
 };
+
+// ---------- Section Metadata ----------
+
+export interface SectionMeta {
+  hidden?: boolean;
+  customLabel?: string;
+}
+
+export type SectionMetaMap = Partial<Record<SectionKey, SectionMeta>>;
+
+export const DEFAULT_SECTION_META: SectionMetaMap = {};
+
+export function getSectionLabel(key: SectionKey, meta?: SectionMetaMap): string {
+  return meta?.[key]?.customLabel || SECTION_LABELS[key];
+}
