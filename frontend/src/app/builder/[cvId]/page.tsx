@@ -14,6 +14,8 @@ import {
   type CertificationEntry,
   type ProjectEntry,
 } from "@/lib/cv-types";
+import { useAutosave } from "@/hooks/use-autosave";
+import { useLocalBackup } from "@/hooks/use-local-backup";
 import { BuilderStepper } from "@/components/builder/builder-stepper";
 import { BuilderProgress } from "@/components/builder/builder-progress";
 import { PersonalDetailsSection } from "@/components/builder/sections/personal-details";
@@ -77,6 +79,60 @@ function isSectionComplete(key: SectionKey, content: CVContent): boolean {
   }
 }
 
+// ---------- Save Status Indicator ----------
+
+function SaveStatusIndicator({
+  status,
+}: {
+  status: "idle" | "saving" | "saved" | "error";
+}) {
+  if (status === "idle") return null;
+
+  const config = {
+    saving: { text: "Saving...", className: "text-muted-foreground" },
+    saved: { text: "All changes saved", className: "text-green-600" },
+    error: { text: "Save failed", className: "text-destructive" },
+  } as const;
+
+  const { text, className } = config[status];
+
+  return <span className={`text-xs font-medium ${className}`}>{text}</span>;
+}
+
+// ---------- Recovery Banner ----------
+
+function RecoveryBanner({
+  onRecover,
+  onDismiss,
+}: {
+  onRecover: () => void;
+  onDismiss: () => void;
+}) {
+  return (
+    <div className="border-b bg-amber-50 px-6 py-3 dark:bg-amber-950/30">
+      <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
+        <p className="text-sm text-amber-800 dark:text-amber-200">
+          Unsaved changes recovered from your browser.
+        </p>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onRecover}
+            className="rounded-md bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700 transition-colors"
+          >
+            Use recovered version
+          </button>
+          <button
+            onClick={onDismiss}
+            className="rounded-md border border-amber-300 px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-900 transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---------- Builder Page ----------
 
 export default function BuilderPage() {
@@ -87,9 +143,22 @@ export default function BuilderPage() {
 
   const [cvData, setCvData] = useState<CVResponse | null>(null);
   const [content, setContent] = useState<CVContent>({});
+  const [sectionOrder, setSectionOrder] = useState<string[]>([
+    ...CV_SECTIONS,
+  ]);
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showRecoveryBanner, setShowRecoveryBanner] = useState(false);
+
+  // Hooks
+  const { recoveredContent, clearBackup, hasBackup } = useLocalBackup(
+    cvId,
+    content
+  );
+  const { saveStatus } = useAutosave(cvId, content, sectionOrder, {
+    onSaveSuccess: clearBackup,
+  });
 
   // Auth guard
   useEffect(() => {
@@ -109,12 +178,31 @@ export default function BuilderPage() {
       .then((data) => {
         setCvData(data);
         setContent((data.content as CVContent) || {});
+        if (data.section_order && data.section_order.length > 0) {
+          setSectionOrder(data.section_order);
+        }
       })
       .catch((err) => {
         setError(err instanceof Error ? err.message : "Failed to load CV");
       })
       .finally(() => setLoading(false));
   }, [user, cvId]);
+
+  // Show recovery banner if backup exists and differs from server data
+  useEffect(() => {
+    if (recoveredContent && !loading && cvData) {
+      const serverJson = JSON.stringify(cvData.content || {});
+      const backupJson = JSON.stringify(recoveredContent);
+      if (serverJson !== backupJson) {
+        setShowRecoveryBanner(true);
+      } else {
+        // Backup matches server -- clear it silently
+        clearBackup();
+      }
+    }
+    // Only run when recovery data or loading state changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recoveredContent, loading]);
 
   // Update handler for section forms
   const handleSectionUpdate = useCallback(
@@ -126,6 +214,19 @@ export default function BuilderPage() {
     },
     []
   );
+
+  // Recovery handlers
+  const handleRecover = useCallback(() => {
+    if (recoveredContent) {
+      setContent(recoveredContent);
+    }
+    setShowRecoveryBanner(false);
+  }, [recoveredContent]);
+
+  const handleDismissRecovery = useCallback(() => {
+    clearBackup();
+    setShowRecoveryBanner(false);
+  }, [clearBackup]);
 
   // Compute completed steps
   const completedSteps = new Set<number>();
@@ -230,6 +331,14 @@ export default function BuilderPage() {
 
   return (
     <main className="min-h-screen bg-background">
+      {/* Recovery Banner */}
+      {showRecoveryBanner && (
+        <RecoveryBanner
+          onRecover={handleRecover}
+          onDismiss={handleDismissRecovery}
+        />
+      )}
+
       {/* Header */}
       <header className="border-b px-6 py-4">
         <div className="mx-auto max-w-7xl flex items-center justify-between">
@@ -242,12 +351,15 @@ export default function BuilderPage() {
               {SECTION_LABELS[CV_SECTIONS[currentStep]]}
             </p>
           </div>
-          <button
-            onClick={() => router.push("/dashboard")}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Back to Dashboard
-          </button>
+          <div className="flex items-center gap-4">
+            <SaveStatusIndicator status={saveStatus} />
+            <button
+              onClick={() => router.push("/dashboard")}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Back to Dashboard
+            </button>
+          </div>
         </div>
       </header>
 
