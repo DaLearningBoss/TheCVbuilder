@@ -13,7 +13,7 @@ TheCVbuilder delivers a complete CV creation experience across 11 phases: from p
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - Project scaffolding, database schema, app shells for Next.js and FastAPI
-- [ ] **Phase 2: Authentication** - Email signup/login with persistent sessions
+- [x] **Phase 2: Authentication** - Email signup/login with persistent sessions
 - [ ] **Phase 3: Core CV Builder** - Step-by-step guided flow with autosave and markdown editing
 - [ ] **Phase 4: Builder Interactions** - Drag-and-drop section reordering and undo/redo
 - [ ] **Phase 5: Templates & Preview** - ATS-safe template catalog with live split-screen preview
@@ -56,8 +56,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Backend auth: security utils (pwdlib/Argon2, PyJWT) and auth API endpoints (register, login, logout, me)
-- [ ] 02-02-PLAN.md — Frontend auth: auth context, login/register pages, dashboard, route protection
+- [x] 02-01-PLAN.md — Backend auth: security utils (pwdlib/Argon2, PyJWT) and auth API endpoints (register, login, logout, me)
+- [x] 02-02-PLAN.md — Frontend auth: auth context, login/register pages, dashboard, route protection
 
 ### Phase 3: Core CV Builder
 **Goal**: Users can create a CV through a guided step-by-step flow, edit content with markdown, and never lose their work
@@ -202,7 +202,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 | Phase | Plans Complete | Status | Completed |
 |-------|---------------|--------|-----------|
 | 1. Foundation | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
-| 2. Authentication | 0/2 | Planned | - |
+| 2. Authentication | 2/2 | Complete | 2026-01-31 |
 | 3. Core CV Builder | 0/TBD | Not started | - |
 | 4. Builder Interactions | 0/TBD | Not started | - |
 | 5. Templates & Preview | 0/TBD | Not started | - |
