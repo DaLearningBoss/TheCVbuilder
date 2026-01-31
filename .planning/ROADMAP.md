@@ -53,10 +53,11 @@ Plans:
   2. User can close the browser, reopen it, and still be logged in (session persists across refresh)
   3. User can log out from any page in the application and is redirected to the login screen
   4. User who is not logged in cannot access protected pages (redirected to login)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: TBD
+- [ ] 02-01-PLAN.md — Backend auth: security utils (pwdlib/Argon2, PyJWT) and auth API endpoints (register, login, logout, me)
+- [ ] 02-02-PLAN.md — Frontend auth: auth context, login/register pages, dashboard, route protection
 
 ### Phase 3: Core CV Builder
 **Goal**: Users can create a CV through a guided step-by-step flow, edit content with markdown, and never lose their work
@@ -201,7 +202,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 | Phase | Plans Complete | Status | Completed |
 |-------|---------------|--------|-----------|
 | 1. Foundation | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
-| 2. Authentication | 0/TBD | Not started | - |
+| 2. Authentication | 0/2 | Planned | - |
 | 3. Core CV Builder | 0/TBD | Not started | - |
 | 4. Builder Interactions | 0/TBD | Not started | - |
 | 5. Templates & Preview | 0/TBD | Not started | - |
