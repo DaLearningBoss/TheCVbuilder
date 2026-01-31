@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { getCV, type CVResponse } from "@/lib/api";
@@ -16,6 +16,7 @@ import {
   type ProjectEntry,
 } from "@/lib/cv-types";
 import { useAutosave } from "@/hooks/use-autosave";
+import { useUndoRedo } from "@/hooks/use-undo-redo";
 import { useLocalBackup } from "@/hooks/use-local-backup";
 import { SectionManager } from "@/components/builder/section-manager";
 import { BuilderProgress } from "@/components/builder/builder-progress";
@@ -26,6 +27,7 @@ import { ExperienceSection } from "@/components/builder/sections/experience-sect
 import { EducationSection } from "@/components/builder/sections/education-section";
 import { CertificationsSection } from "@/components/builder/sections/certifications-section";
 import { ProjectsSection } from "@/components/builder/sections/projects-section";
+import { Undo2, Redo2 } from "lucide-react";
 
 // ---------- Completion checks ----------
 
@@ -159,6 +161,32 @@ export default function BuilderPage() {
     [sectionOrder, sectionMeta]
   );
 
+  // Undo/redo flag: prevents pushing restored state back onto the stack
+  const isUndoRedoRef = useRef(false);
+
+  // Snapshot debounce: only push a snapshot at most once per second for content edits
+  const lastSnapshotRef = useRef(0);
+
+  // Undo/Redo hook
+  const { pushState, undo, redo, canUndo, canRedo } = useUndoRedo({
+    maxHistory: 50,
+    onUndo: (state) => {
+      isUndoRedoRef.current = true;
+      setContent(state.content);
+      setSectionOrder(state.sectionOrder);
+      setSectionMeta(state.sectionMeta);
+      // Reset flag on next tick to allow future pushes
+      setTimeout(() => { isUndoRedoRef.current = false; }, 0);
+    },
+    onRedo: (state) => {
+      isUndoRedoRef.current = true;
+      setContent(state.content);
+      setSectionOrder(state.sectionOrder);
+      setSectionMeta(state.sectionMeta);
+      setTimeout(() => { isUndoRedoRef.current = false; }, 0);
+    },
+  });
+
   // Hooks
   const { recoveredContent, clearBackup } = useLocalBackup(cvId, content);
   const { saveStatus } = useAutosave(cvId, content, sectionOrder as string[], {
@@ -183,18 +211,33 @@ export default function BuilderPage() {
     getCV(cvId)
       .then((data) => {
         setCvData(data);
-        setContent((data.content as CVContent) || {});
-        if (data.section_order && data.section_order.length > 0) {
-          setSectionOrder(data.section_order as SectionKey[]);
-        }
-        if (data.section_meta && Object.keys(data.section_meta).length > 0) {
-          setSectionMeta(data.section_meta as SectionMetaMap);
-        }
+        const loadedContent = (data.content as CVContent) || {};
+        const loadedOrder =
+          data.section_order && data.section_order.length > 0
+            ? (data.section_order as SectionKey[])
+            : [...CV_SECTIONS];
+        const loadedMeta =
+          data.section_meta && Object.keys(data.section_meta).length > 0
+            ? (data.section_meta as SectionMetaMap)
+            : {};
+
+        setContent(loadedContent);
+        setSectionOrder(loadedOrder);
+        setSectionMeta(loadedMeta);
+
+        // Set initial baseline for undo history
+        pushState({
+          content: loadedContent,
+          sectionOrder: loadedOrder,
+          sectionMeta: loadedMeta,
+        });
       })
       .catch((err) => {
         setError(err instanceof Error ? err.message : "Failed to load CV");
       })
       .finally(() => setLoading(false));
+    // pushState is stable (useCallback with stable deps) -- only re-fetch on user/cvId change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, cvId]);
 
   // Show recovery banner if backup exists and differs from server data
@@ -213,15 +256,23 @@ export default function BuilderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recoveredContent, loading]);
 
-  // Update handler for section forms
+  // Update handler for section forms (with debounced undo snapshots)
   const handleSectionUpdate = useCallback(
     (sectionKey: SectionKey, data: unknown) => {
+      // Push a snapshot if >1s since last one and not from undo/redo
+      if (!isUndoRedoRef.current) {
+        const now = Date.now();
+        if (now - lastSnapshotRef.current > 1000) {
+          lastSnapshotRef.current = now;
+          pushState({ content, sectionOrder, sectionMeta });
+        }
+      }
       setContent((prev) => ({
         ...prev,
         [sectionKey]: data,
       }));
     },
-    []
+    [content, sectionOrder, sectionMeta, pushState]
   );
 
   // Recovery handlers
@@ -238,12 +289,23 @@ export default function BuilderPage() {
   }, [clearBackup]);
 
   // Section management handlers
-  const handleReorder = useCallback((newOrder: SectionKey[]) => {
-    setSectionOrder(newOrder);
-  }, []);
+  const handleReorder = useCallback(
+    (newOrder: SectionKey[]) => {
+      // Snapshot before reorder for undo
+      if (!isUndoRedoRef.current) {
+        pushState({ content, sectionOrder, sectionMeta });
+      }
+      setSectionOrder(newOrder);
+    },
+    [content, sectionOrder, sectionMeta, pushState]
+  );
 
   const handleToggleVisibility = useCallback(
     (key: SectionKey) => {
+      // Snapshot before toggling for undo
+      if (!isUndoRedoRef.current) {
+        pushState({ content, sectionOrder, sectionMeta });
+      }
       setSectionMeta((prev) => {
         const current = prev[key] || {};
         const updated = { ...prev, [key]: { ...current, hidden: !current.hidden } };
@@ -257,10 +319,14 @@ export default function BuilderPage() {
         setCurrentStep((prev) => Math.max(0, prev > 0 ? prev - 1 : 0));
       }
     },
-    [visibleSections, currentStep, sectionMeta]
+    [visibleSections, currentStep, sectionMeta, content, sectionOrder, pushState]
   );
 
   const handleRename = useCallback((key: SectionKey, newLabel: string) => {
+    // Snapshot before renaming for undo
+    if (!isUndoRedoRef.current) {
+      pushState({ content, sectionOrder, sectionMeta });
+    }
     setSectionMeta((prev) => {
       const current = prev[key] || {};
       if (!newLabel) {
@@ -280,7 +346,7 @@ export default function BuilderPage() {
       }
       return { ...prev, [key]: { ...current, customLabel: newLabel } };
     });
-  }, []);
+  }, [content, sectionOrder, sectionMeta, pushState]);
 
   // Compute completed steps (using sectionOrder indices)
   const completedSteps = new Set<number>();
@@ -411,6 +477,26 @@ export default function BuilderPage() {
             </p>
           </div>
           <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => undo()}
+                disabled={!canUndo}
+                className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                title="Undo (Ctrl+Z)"
+                aria-label="Undo"
+              >
+                <Undo2 className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => redo()}
+                disabled={!canRedo}
+                className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                title="Redo (Ctrl+Shift+Z)"
+                aria-label="Redo"
+              >
+                <Redo2 className="h-4 w-4" />
+              </button>
+            </div>
             <SaveStatusIndicator status={saveStatus} />
             <button
               onClick={() => router.push("/dashboard")}
