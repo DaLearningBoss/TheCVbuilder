@@ -12,7 +12,7 @@ TheCVbuilder delivers a complete CV creation experience across 11 phases: from p
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Project scaffolding, database schema, app shells for Next.js and FastAPI
+- [x] **Phase 1: Foundation** - Project scaffolding, database schema, app shells for Next.js and FastAPI
 - [ ] **Phase 2: Authentication** - Email signup/login with persistent sessions
 - [ ] **Phase 3: Core CV Builder** - Step-by-step guided flow with autosave and markdown editing
 - [ ] **Phase 4: Builder Interactions** - Drag-and-drop section reordering and undo/redo
@@ -39,10 +39,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Scaffold Next.js frontend with TailwindCSS and shadcn/ui
-- [ ] 01-02-PLAN.md — Scaffold FastAPI backend with PostgreSQL, Alembic, and health check
-- [ ] 01-03-PLAN.md — Wire frontend-backend integration with CORS
-- [ ] 01-04-PLAN.md — Railway deployment and production verification
+- [x] 01-01-PLAN.md — Scaffold Next.js frontend with TailwindCSS and shadcn/ui
+- [x] 01-02-PLAN.md — Scaffold FastAPI backend with PostgreSQL, Alembic, and health check
+- [x] 01-03-PLAN.md — Wire frontend-backend integration with CORS
+- [x] 01-04-PLAN.md — Railway deployment and production verification (Railway deploy deferred)
 
 ### Phase 2: Authentication
 **Goal**: Users can create accounts and securely access their data across sessions
@@ -200,7 +200,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 
 | Phase | Plans Complete | Status | Completed |
 |-------|---------------|--------|-----------|
-| 1. Foundation | 0/4 | Planned | - |
+| 1. Foundation | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
 | 2. Authentication | 0/TBD | Not started | - |
 | 3. Core CV Builder | 0/TBD | Not started | - |
 | 4. Builder Interactions | 0/TBD | Not started | - |
