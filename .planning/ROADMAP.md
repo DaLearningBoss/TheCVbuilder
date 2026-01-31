@@ -69,12 +69,12 @@ Plans:
   3. User sees a progress indicator that updates as they complete sections
   4. User can stop typing and their changes are saved automatically within 500ms -- refreshing the page shows the same content
   5. User can close the browser without saving, reopen, and recover their draft from localStorage backup
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md — Backend CV CRUD API + frontend API client
+- [ ] 03-02-PLAN.md — Builder wizard UI with stepper, progress indicator, and all 7 section forms
+- [ ] 03-03-PLAN.md — Autosave, localStorage backup, and markdown rendering
 
 ### Phase 4: Builder Interactions
 **Goal**: Users have full control over CV structure with drag-and-drop and can safely experiment with undo/redo
@@ -203,7 +203,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 |-------|---------------|--------|-----------|
 | 1. Foundation | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
 | 2. Authentication | 2/2 | Complete | 2026-01-31 |
-| 3. Core CV Builder | 0/TBD | Not started | - |
+| 3. Core CV Builder | 0/3 | Not started | - |
 | 4. Builder Interactions | 0/TBD | Not started | - |
 | 5. Templates & Preview | 0/TBD | Not started | - |
 | 6. Export Pipeline | 0/TBD | Not started | - |
