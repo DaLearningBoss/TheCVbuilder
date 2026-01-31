@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 4 (Builder Interactions) -- Plan 1 complete, Plan 2 remaining
+**Current focus:** Phase 4 (Builder Interactions) complete -- ready for Phase 5 (Templates & Preview)
 
 ## Current Position
 
 Phase: 4 of 11 (Builder Interactions)
-Plan: 1 of 2 in current phase
-Status: In progress
-Last activity: 2026-01-31 -- Completed 04-01-PLAN.md (Section Management)
+Plan: 2 of 2 in current phase
+Status: Phase complete
+Last activity: 2026-01-31 -- Completed 04-02-PLAN.md (Undo/Redo)
 
-Progress: [████████████████████████████░░░] ~30% (Phase 1-3 complete + Phase 4 Plan 1)
+Progress: [█████████████████████████████░░] ~33% (Phase 1-4 complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
+- Total plans completed: 11
 - Average duration: 4min
-- Total execution time: ~46min
+- Total execution time: ~49min
 
 **By Phase:**
 
@@ -30,10 +30,10 @@ Progress: [███████████████████████
 | 01-foundation | 4/4 | 20min | 5min |
 | 02-authentication | 2/2 | 10min | 5min |
 | 03-core-cv-builder | 3/3 | 11min | 3.7min |
-| 04-builder-interactions | 1/2 | 5min | 5min |
+| 04-builder-interactions | 2/2 | 8min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (2min), 03-02 (5min), 03-03 (4min), 04-01 (5min)
+- Last 5 plans: 03-02 (5min), 03-03 (4min), 04-01 (5min), 04-02 (3min)
 - Trend: Consistent ~4min/plan
 
 *Updated after each plan completion*
@@ -88,6 +88,11 @@ Recent decisions affecting current work:
 - [04-01]: visibleSections computed from sectionOrder filtered by hidden flag; currentStep indexes into visible only
 - [04-01]: PointerSensor with 5px distance constraint to prevent accidental drags on click
 - [04-01]: Tailwind v4 uses @plugin for JS plugins, not @import (fixed @tailwindcss/typography)
+- [04-02]: Ref-based undo/redo stacks (pastRef/futureRef/currentRef) avoid re-renders; only canUndo/canRedo are state
+- [04-02]: structuredClone for deep-copying state snapshots to prevent reference mutation
+- [04-02]: 1-second debounce threshold for content edit snapshots (coalesces rapid typing)
+- [04-02]: isUndoRedoRef flag with setTimeout(0) reset prevents restored state from re-entering history stack
+- [04-02]: Initial baseline pushed after CV load -- users can undo to last-saved state
 
 ### Pending Todos
 
@@ -104,5 +109,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 04-01-PLAN.md (Section Management) -- Phase 4 Plan 1 complete
+Stopped at: Completed 04-02-PLAN.md (Undo/Redo) -- Phase 4 complete
 Resume file: None
