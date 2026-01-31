@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 2 (Authentication) complete -- ready for Phase 3
+**Current focus:** Phase 3 (Core CV Builder) in progress
 
 ## Current Position
 
-Phase: 2 of 11 (Authentication)
-Plan: 2 of 2 in current phase
-Status: Phase complete
-Last activity: 2026-01-31 -- Completed 02-02-PLAN.md (Auth UI)
+Phase: 3 of 11 (Core CV Builder)
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-01-31 -- Completed 03-01-PLAN.md (CV CRUD API)
 
-Progress: [██████░░░░] ~14% (Phase 1 + Phase 2 complete)
+Progress: [███████░░░] ~18% (Phase 1 + Phase 2 + 03-01 complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 5min
-- Total execution time: ~30min
+- Total plans completed: 7
+- Average duration: 4min
+- Total execution time: ~32min
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: [██████░░░░] ~14% (Phase 1 + Phase 2 complete)
 |-------|-------|-------|----------|
 | 01-foundation | 4/4 | 20min | 5min |
 | 02-authentication | 2/2 | 10min | 5min |
+| 03-core-cv-builder | 1/3 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (2min), 01-04 (5min), 02-01 (6min), 02-02 (4min)
-- Trend: Stable
+- Last 5 plans: 01-04 (5min), 02-01 (6min), 02-02 (4min), 03-01 (2min)
+- Trend: Accelerating
 
 *Updated after each plan completion*
 
@@ -68,6 +69,9 @@ Recent decisions affecting current work:
 - [02-02]: getMe() validates token on mount; invalid tokens auto-cleared
 - [02-02]: Logout fires logoutUser() fire-and-forget for instant UX
 - [02-02]: API error detail extracted from JSON response body for user-friendly messages
+- [03-01]: Ownership check returns 404 (not 403) to avoid leaking CV existence to other users
+- [03-01]: Pydantic schemas inline in cvs.py following auth.py pattern
+- [03-01]: Partial update via model_dump(exclude_unset=True) for PUT endpoint
 
 ### Pending Todos
 
@@ -83,5 +87,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 02-02-PLAN.md (Auth UI) -- Phase 2 complete
+Stopped at: Completed 03-01-PLAN.md (CV CRUD API) -- Phase 3 in progress
 Resume file: None
