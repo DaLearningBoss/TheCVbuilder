@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 3 (Core CV Builder) complete -- ready for Phase 4
+**Current focus:** Phase 4 (Builder Interactions) -- Plan 1 complete, Plan 2 remaining
 
 ## Current Position
 
-Phase: 3 of 11 (Core CV Builder)
-Plan: 3 of 3 in current phase
-Status: Phase complete
-Last activity: 2026-01-31 -- Completed 03-03-PLAN.md (Autosave, Backup, Markdown)
+Phase: 4 of 11 (Builder Interactions)
+Plan: 1 of 2 in current phase
+Status: In progress
+Last activity: 2026-01-31 -- Completed 04-01-PLAN.md (Section Management)
 
-Progress: [█████████░] ~27% (Phase 1 + Phase 2 + Phase 3 complete)
+Progress: [████████████████████████████░░░] ~30% (Phase 1-3 complete + Phase 4 Plan 1)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
+- Total plans completed: 10
 - Average duration: 4min
-- Total execution time: ~41min
+- Total execution time: ~46min
 
 **By Phase:**
 
@@ -30,9 +30,10 @@ Progress: [█████████░] ~27% (Phase 1 + Phase 2 + Phase 3 com
 | 01-foundation | 4/4 | 20min | 5min |
 | 02-authentication | 2/2 | 10min | 5min |
 | 03-core-cv-builder | 3/3 | 11min | 3.7min |
+| 04-builder-interactions | 1/2 | 5min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (4min), 03-01 (2min), 03-02 (5min), 03-03 (4min)
+- Last 5 plans: 03-01 (2min), 03-02 (5min), 03-03 (4min), 04-01 (5min)
 - Trend: Consistent ~4min/plan
 
 *Updated after each plan completion*
@@ -81,6 +82,12 @@ Recent decisions affecting current work:
 - [03-03]: Markdown preview gated by regex /[*_`\[]/ -- only shows when markdown syntax present
 - [03-03]: clearBackup called on every successful autosave to keep localStorage in sync
 - [03-03]: Hooks directory established at frontend/src/hooks/
+- [04-01]: @dnd-kit v6 stable packages (not v0.x @dnd-kit/react pre-release)
+- [04-01]: SectionMeta stored as separate JSON column alongside section_order
+- [04-01]: Collapsible "Manage Sections" panel -- collapsed shows simple step list, expanded shows DnD controls
+- [04-01]: visibleSections computed from sectionOrder filtered by hidden flag; currentStep indexes into visible only
+- [04-01]: PointerSensor with 5px distance constraint to prevent accidental drags on click
+- [04-01]: Tailwind v4 uses @plugin for JS plugins, not @import (fixed @tailwindcss/typography)
 
 ### Pending Todos
 
@@ -90,11 +97,12 @@ None yet.
 
 - [01-04]: Railway deployment not verified -- user needs to manually deploy via Railway dashboard
 - [01-02]: Docker not available in dev environment -- user must run `docker compose up -d db && cd backend && alembic upgrade head` before first use
+- [04-01]: Alembic migration 002 (section_meta) needs to be applied when database is available
 - [Research]: OpenAI EU data residency only covers data at rest, not inference -- monitor for Phase 7+
 - [Research]: Font file licensing (Inter, Roboto, Source Sans Pro, Liberation Sans) needs verification before Phase 5
 
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 03-03-PLAN.md (Autosave, Backup, Markdown) -- Phase 3 complete
+Stopped at: Completed 04-01-PLAN.md (Section Management) -- Phase 4 Plan 1 complete
 Resume file: None
