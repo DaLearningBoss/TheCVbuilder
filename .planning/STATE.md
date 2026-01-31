@@ -5,33 +5,33 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 2 (Authentication) in progress
+**Current focus:** Phase 2 (Authentication) complete -- ready for Phase 3
 
 ## Current Position
 
 Phase: 2 of 11 (Authentication)
-Plan: 1 of 2 in current phase
-Status: In progress
-Last activity: 2026-01-31 -- Completed 02-01-PLAN.md (Auth API)
+Plan: 2 of 2 in current phase
+Status: Phase complete
+Last activity: 2026-01-31 -- Completed 02-02-PLAN.md (Auth UI)
 
-Progress: [█████░░░░░] ~11% (Phase 1 complete, Phase 2 plan 1 of 2 done)
+Progress: [██████░░░░] ~14% (Phase 1 + Phase 2 complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
+- Total plans completed: 6
 - Average duration: 5min
-- Total execution time: ~26min
+- Total execution time: ~30min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 4/4 | 20min | 5min |
-| 02-authentication | 1/2 | 6min | 6min |
+| 02-authentication | 2/2 | 10min | 5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (7min), 01-03 (2min), 01-04 (5min), 02-01 (6min)
+- Last 5 plans: 01-03 (2min), 01-04 (5min), 02-01 (6min), 02-02 (4min)
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -63,6 +63,11 @@ Recent decisions affecting current work:
 - [02-01]: Email normalized to lowercase on register and login for case-insensitive matching
 - [02-01]: Pydantic schemas inline in auth.py for V1 simplicity (not separate file)
 - [02-01]: 7-day token expiry, no refresh tokens for V1
+- [02-02]: AuthProvider wraps app in layout.tsx (client component boundary at provider level)
+- [02-02]: Token stored in localStorage (V1 simplicity; httpOnly cookies can upgrade later)
+- [02-02]: getMe() validates token on mount; invalid tokens auto-cleared
+- [02-02]: Logout fires logoutUser() fire-and-forget for instant UX
+- [02-02]: API error detail extracted from JSON response body for user-friendly messages
 
 ### Pending Todos
 
@@ -78,5 +83,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 02-01-PLAN.md (Auth API)
+Stopped at: Completed 02-02-PLAN.md (Auth UI) -- Phase 2 complete
 Resume file: None
