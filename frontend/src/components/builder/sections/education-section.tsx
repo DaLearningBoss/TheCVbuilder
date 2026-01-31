@@ -1,5 +1,11 @@
 "use client";
 
+import { useCallback } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Plus, Trash2, X } from "lucide-react";
 import type { EducationEntry } from "@/lib/cv-types";
 
 interface EducationSectionProps {
@@ -11,10 +17,217 @@ export function EducationSection({
   data,
   onUpdate,
 }: EducationSectionProps) {
+  const entries = data ?? [];
+
+  const addEntry = useCallback(() => {
+    const newEntry: EducationEntry = {
+      id: crypto.randomUUID(),
+      institution: "",
+      degree: "",
+      field: "",
+      start_date: "",
+      end_date: "",
+      bullets: [],
+    };
+    onUpdate([...entries, newEntry]);
+  }, [entries, onUpdate]);
+
+  const removeEntry = useCallback(
+    (id: string) => {
+      onUpdate(entries.filter((e) => e.id !== id));
+    },
+    [entries, onUpdate]
+  );
+
+  const updateEntry = useCallback(
+    (id: string, field: keyof EducationEntry, value: unknown) => {
+      onUpdate(
+        entries.map((e) => (e.id === id ? { ...e, [field]: value } : e))
+      );
+    },
+    [entries, onUpdate]
+  );
+
+  const addBullet = useCallback(
+    (entryId: string) => {
+      onUpdate(
+        entries.map((e) =>
+          e.id === entryId
+            ? { ...e, bullets: [...(e.bullets ?? []), ""] }
+            : e
+        )
+      );
+    },
+    [entries, onUpdate]
+  );
+
+  const updateBullet = useCallback(
+    (entryId: string, bulletIndex: number, value: string) => {
+      onUpdate(
+        entries.map((e) => {
+          if (e.id !== entryId) return e;
+          const bullets = [...(e.bullets ?? [])];
+          bullets[bulletIndex] = value;
+          return { ...e, bullets };
+        })
+      );
+    },
+    [entries, onUpdate]
+  );
+
+  const removeBullet = useCallback(
+    (entryId: string, bulletIndex: number) => {
+      onUpdate(
+        entries.map((e) => {
+          if (e.id !== entryId) return e;
+          const bullets = (e.bullets ?? []).filter(
+            (_, i) => i !== bulletIndex
+          );
+          return { ...e, bullets };
+        })
+      );
+    },
+    [entries, onUpdate]
+  );
+
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold">Education</h2>
-      <p className="text-sm text-muted-foreground">Loading form...</p>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-semibold">Education</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Add your educational background, starting with the most recent.
+        </p>
+      </div>
+
+      {entries.length === 0 ? (
+        <div className="rounded-lg border border-dashed p-8 text-center">
+          <p className="text-sm text-muted-foreground">
+            No education entries yet. Click &quot;Add Education&quot; to get
+            started.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {entries.map((entry, idx) => (
+            <Card key={entry.id}>
+              <CardContent className="pt-6">
+                <div className="flex items-start justify-between mb-4">
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Education {idx + 1}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => removeEntry(entry.id)}
+                    aria-label="Remove entry"
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Institution</Label>
+                    <Input
+                      value={entry.institution ?? ""}
+                      onChange={(e) =>
+                        updateEntry(entry.id, "institution", e.target.value)
+                      }
+                      placeholder="MIT"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Degree</Label>
+                    <Input
+                      value={entry.degree ?? ""}
+                      onChange={(e) =>
+                        updateEntry(entry.id, "degree", e.target.value)
+                      }
+                      placeholder="Bachelor of Science"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Field of Study</Label>
+                    <Input
+                      value={entry.field ?? ""}
+                      onChange={(e) =>
+                        updateEntry(entry.id, "field", e.target.value)
+                      }
+                      placeholder="Computer Science"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Start Date</Label>
+                    <Input
+                      type="month"
+                      value={entry.start_date ?? ""}
+                      onChange={(e) =>
+                        updateEntry(entry.id, "start_date", e.target.value)
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>End Date</Label>
+                    <Input
+                      type="month"
+                      value={entry.end_date ?? ""}
+                      onChange={(e) =>
+                        updateEntry(entry.id, "end_date", e.target.value)
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* Bullets */}
+                <div className="mt-4 space-y-2">
+                  <Label>Additional Details</Label>
+                  {(entry.bullets ?? []).map((bullet, bIdx) => (
+                    <div key={bIdx} className="flex items-center gap-2">
+                      <span className="text-muted-foreground text-xs mt-0.5">
+                        -
+                      </span>
+                      <Input
+                        value={bullet}
+                        onChange={(e) =>
+                          updateBullet(entry.id, bIdx, e.target.value)
+                        }
+                        placeholder="GPA, honors, relevant coursework..."
+                        className="flex-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeBullet(entry.id, bIdx)}
+                        className="p-1 rounded hover:bg-accent transition-colors"
+                        aria-label="Remove bullet"
+                      >
+                        <X className="h-3.5 w-3.5 text-muted-foreground" />
+                      </button>
+                    </div>
+                  ))}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => addBullet(entry.id)}
+                    className="text-xs"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Add bullet
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Button variant="outline" onClick={addEntry}>
+        <Plus className="h-4 w-4" />
+        Add Education
+      </Button>
     </div>
   );
 }
