@@ -23,11 +23,11 @@ Requirements for initial release. Each maps to roadmap phases.
 ### CV Builder
 
 - [x] **BUILD-01**: User can create CV through step-by-step guided flow (personal details, summary, experience, education, skills, certifications, projects)
-- [ ] **BUILD-02**: User can reorder, hide, or rename CV sections via drag-and-drop
+- [x] **BUILD-02**: User can reorder, hide, or rename CV sections via drag-and-drop
 - [x] **BUILD-03**: User can edit bullet points using markdown input with rendered preview
 - [x] **BUILD-04**: User sees progress indicator showing CV completion
 - [x] **BUILD-05**: System autosaves CV changes (debounced, <500ms latency)
-- [ ] **BUILD-06**: User can undo and redo changes (Ctrl+Z/Cmd+Z support)
+- [x] **BUILD-06**: User can undo and redo changes (Ctrl+Z/Cmd+Z support)
 - [x] **BUILD-07**: System stores draft in localStorage as backup/fallback
 
 ### AI Assistance
@@ -140,11 +140,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ONBD-03 | Phase 11: Onboarding | Pending |
 | ONBD-04 | Phase 11: Onboarding | Pending |
 | BUILD-01 | Phase 3: Core CV Builder | Complete |
-| BUILD-02 | Phase 4: Builder Interactions | Pending |
+| BUILD-02 | Phase 4: Builder Interactions | Complete |
 | BUILD-03 | Phase 3: Core CV Builder | Complete |
 | BUILD-04 | Phase 3: Core CV Builder | Complete |
 | BUILD-05 | Phase 3: Core CV Builder | Complete |
-| BUILD-06 | Phase 4: Builder Interactions | Pending |
+| BUILD-06 | Phase 4: Builder Interactions | Complete |
 | BUILD-07 | Phase 3: Core CV Builder | Complete |
 | AI-01 | Phase 7: AI Bullet Improvement | Pending |
 | AI-02 | Phase 7: AI Bullet Improvement | Pending |
