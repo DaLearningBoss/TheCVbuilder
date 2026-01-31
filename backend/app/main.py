@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session, text
 
 from app.api.auth import router as auth_router
+from app.api.cvs import router as cvs_router
 from app.core.config import settings
 from app.core.database import get_session
 
@@ -21,6 +22,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router, prefix=settings.API_PREFIX)
+app.include_router(cvs_router, prefix=settings.API_PREFIX)
 
 
 @app.get(f"{settings.API_PREFIX}/health")
