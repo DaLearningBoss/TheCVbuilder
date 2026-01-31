@@ -101,12 +101,12 @@ Plans:
   3. All templates render as single-column layouts with no tables or graphics (ATS compliance enforced)
   4. User sees a live HTML preview of their CV in a split-screen layout that updates as they type
   5. User can switch templates in preview mode and immediately see their CV content in the new template
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
-- [ ] 05-03: TBD
+- [ ] 05-01-PLAN.md — Template type system, 8 ATS-safe template definitions, registry, and CVRenderer component
+- [ ] 05-02-PLAN.md — Template catalog browser UI, customization panel, and API persistence for template choices
+- [ ] 05-03-PLAN.md — Live split-screen preview integration with builder page and template drawer
 
 ### Phase 6: Export Pipeline
 **Goal**: Users can export their CV as a professional PDF or editable DOCX, and preview the exact PDF output on demand
@@ -206,7 +206,7 @@ Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (paralle
 | 2. Authentication | 2/2 | Complete | 2026-01-31 |
 | 3. Core CV Builder | 3/3 | Complete | 2026-01-31 |
 | 4. Builder Interactions | 2/2 | Complete | 2026-01-31 |
-| 5. Templates & Preview | 0/TBD | Not started | - |
+| 5. Templates & Preview | 0/3 | Not started | - |
 | 6. Export Pipeline | 0/TBD | Not started | - |
 | 7. AI Bullet Improvement | 0/TBD | Not started | - |
 | 8. AI Analysis & Tailoring | 0/TBD | Not started | - |
