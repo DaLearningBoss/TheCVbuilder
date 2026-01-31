@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-29)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Phase 3 (Core CV Builder) in progress
+**Current focus:** Phase 3 (Core CV Builder) complete -- ready for Phase 4
 
 ## Current Position
 
 Phase: 3 of 11 (Core CV Builder)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-01-31 -- Completed 03-02-PLAN.md (CV Builder Wizard UI)
+Plan: 3 of 3 in current phase
+Status: Phase complete
+Last activity: 2026-01-31 -- Completed 03-03-PLAN.md (Autosave, Backup, Markdown)
 
-Progress: [████████░░] ~21% (Phase 1 + Phase 2 + 03-01 + 03-02 complete)
+Progress: [█████████░] ~27% (Phase 1 + Phase 2 + Phase 3 complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
+- Total plans completed: 9
 - Average duration: 4min
-- Total execution time: ~37min
+- Total execution time: ~41min
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [████████░░] ~21% (Phase 1 + Phase 2 + 03-01 + 03-
 |-------|-------|-------|----------|
 | 01-foundation | 4/4 | 20min | 5min |
 | 02-authentication | 2/2 | 10min | 5min |
-| 03-core-cv-builder | 2/3 | 7min | 3.5min |
+| 03-core-cv-builder | 3/3 | 11min | 3.7min |
 
 **Recent Trend:**
-- Last 5 plans: 02-01 (6min), 02-02 (4min), 03-01 (2min), 03-02 (5min)
-- Trend: Accelerating
+- Last 5 plans: 02-02 (4min), 03-01 (2min), 03-02 (5min), 03-03 (4min)
+- Trend: Consistent ~4min/plan
 
 *Updated after each plan completion*
 
@@ -76,6 +76,11 @@ Recent decisions affecting current work:
 - [03-02]: Section completion checks: personal needs name+email, experience needs company+title, skills needs 1 item
 - [03-02]: All section forms use controlled inputs with onUpdate callback (autosave deferred to 03-03)
 - [03-02]: Dynamic entries use crypto.randomUUID() for stable React keys
+- [03-03]: Autosave uses ref-based debounce (no lodash) -- zero new runtime deps for hooks
+- [03-03]: localStorage backup throttled to 1s writes to avoid perf issues on rapid typing
+- [03-03]: Markdown preview gated by regex /[*_`\[]/ -- only shows when markdown syntax present
+- [03-03]: clearBackup called on every successful autosave to keep localStorage in sync
+- [03-03]: Hooks directory established at frontend/src/hooks/
 
 ### Pending Todos
 
@@ -91,5 +96,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 03-02-PLAN.md (CV Builder Wizard UI) -- Phase 3 in progress
+Stopped at: Completed 03-03-PLAN.md (Autosave, Backup, Markdown) -- Phase 3 complete
 Resume file: None
