@@ -30,6 +30,7 @@ import { ProjectsSection } from "@/components/builder/sections/projects-section"
 import { PreviewPanel } from "@/components/builder/preview-panel";
 import { TemplateDrawer } from "@/components/builder/template-drawer";
 import type { TemplateCustomization } from "@/lib/templates";
+import { ExportMenu } from "@/components/builder/export-menu";
 import { Undo2, Redo2, Palette } from "lucide-react";
 
 // ---------- Completion checks ----------
@@ -517,6 +518,7 @@ export default function BuilderPage() {
                 <Redo2 className="h-4 w-4" />
               </button>
             </div>
+            <ExportMenu cvId={cvId} />
             <button
               onClick={() => setIsTemplateDrawerOpen(true)}
               className="lg:hidden rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
