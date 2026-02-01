@@ -196,11 +196,13 @@ def resolve_font(css_font_family: str) -> str:
 
 
 def pt_to_points(value: str) -> float:
-    """Convert a CSS-like size string ('11pt', '48px') to ReportLab points.
+    """Convert a CSS-like size string ('11pt', '48px', '0.6in') to ReportLab points.
 
-    1pt = 1 point, 1px ≈ 0.75 points (at 96dpi).
+    1pt = 1 point, 1px ≈ 0.75 points (at 96dpi), 1in = 72 points.
     """
     value = value.strip().lower()
+    if value.endswith("in"):
+        return float(value[:-2]) * 72
     if value.endswith("pt"):
         return float(value[:-2])
     if value.endswith("px"):

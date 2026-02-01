@@ -29,9 +29,10 @@ import { CertificationsSection } from "@/components/builder/sections/certificati
 import { ProjectsSection } from "@/components/builder/sections/projects-section";
 import { PreviewPanel } from "@/components/builder/preview-panel";
 import { TemplateDrawer } from "@/components/builder/template-drawer";
+import { JDTailoringDrawer } from "@/components/builder/jd-tailoring-drawer";
 import type { TemplateCustomization } from "@/lib/templates";
 import { ExportMenu } from "@/components/builder/export-menu";
-import { Undo2, Redo2, Palette } from "lucide-react";
+import { Undo2, Redo2, Palette, Target } from "lucide-react";
 
 // ---------- Completion checks ----------
 
@@ -161,6 +162,7 @@ export default function BuilderPage() {
   const [templateId, setTemplateId] = useState<string>("corporate-classic");
   const [templateCustomization, setTemplateCustomization] = useState<TemplateCustomization>({});
   const [isTemplateDrawerOpen, setIsTemplateDrawerOpen] = useState(false);
+  const [isJDDrawerOpen, setIsJDDrawerOpen] = useState(false);
 
   // Compute visible sections (exclude hidden)
   const visibleSections = useMemo(
@@ -175,7 +177,7 @@ export default function BuilderPage() {
   const lastSnapshotRef = useRef(0);
 
   // Undo/Redo hook
-  const { pushState, undo, redo, canUndo, canRedo } = useUndoRedo({
+  const { pushState, syncCurrent, undo, redo, canUndo, canRedo } = useUndoRedo({
     maxHistory: 50,
     onUndo: (state) => {
       isUndoRedoRef.current = true;
@@ -205,6 +207,7 @@ export default function BuilderPage() {
     sectionMeta,
     templateId,
     templateCustomization,
+    title: cvData?.title,
   });
 
   // Auth guard
@@ -276,6 +279,22 @@ export default function BuilderPage() {
     // Only run when recovery data or loading state changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recoveredContent, loading]);
+
+  // Keep undo/redo currentRef in sync with actual React state
+  // This ensures redo works correctly after edits
+  useEffect(() => {
+    if (!isUndoRedoRef.current) {
+      syncCurrent({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
+    }
+  }, [content, sectionOrder, sectionMeta, templateId, templateCustomization, syncCurrent]);
+
+  // Auto-update CV title from personal details name
+  useEffect(() => {
+    const name = content.personal_details?.full_name?.trim();
+    if (name && cvData && cvData.title !== `${name}'s CV`) {
+      setCvData((prev) => prev ? { ...prev, title: `${name}'s CV` } : prev);
+    }
+  }, [content.personal_details?.full_name, cvData]);
 
   // Update handler for section forms (with debounced undo snapshots)
   const handleSectionUpdate = useCallback(
@@ -520,6 +539,14 @@ export default function BuilderPage() {
             </div>
             <ExportMenu cvId={cvId} />
             <button
+              onClick={() => setIsJDDrawerOpen(true)}
+              className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              title="Tailor to job description"
+              aria-label="Tailor to job description"
+            >
+              <Target className="h-4 w-4" />
+            </button>
+            <button
               onClick={() => setIsTemplateDrawerOpen(true)}
               className="lg:hidden rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
               title="Templates"
@@ -583,6 +610,14 @@ export default function BuilderPage() {
           </div>
         </div>
       </div>
+
+      {/* JD Tailoring drawer overlay */}
+      <JDTailoringDrawer
+        isOpen={isJDDrawerOpen}
+        onClose={() => setIsJDDrawerOpen(false)}
+        cvContent={content}
+        targetRole={cvData?.target_role}
+      />
 
       {/* Template drawer overlay */}
       <TemplateDrawer

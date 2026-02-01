@@ -22,6 +22,7 @@ export interface UseUndoRedoOptions {
 
 export interface UseUndoRedoReturn {
   pushState: (state: UndoRedoState) => void;
+  syncCurrent: (state: UndoRedoState) => void;
   undo: () => UndoRedoState | null;
   redo: () => UndoRedoState | null;
   canUndo: boolean;
@@ -82,6 +83,11 @@ export function useUndoRedo(
     },
     [maxHistory, updateFlags]
   );
+
+  // Update currentRef to match actual React state (without pushing to history)
+  const syncCurrent = useCallback((state: UndoRedoState) => {
+    currentRef.current = cloneState(state);
+  }, []);
 
   const undo = useCallback((): UndoRedoState | null => {
     if (pastRef.current.length === 0) return null;
@@ -162,5 +168,5 @@ export function useUndoRedo(
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [undo, redo]);
 
-  return { pushState, undo, redo, canUndo, canRedo };
+  return { pushState, syncCurrent, undo, redo, canUndo, canRedo };
 }

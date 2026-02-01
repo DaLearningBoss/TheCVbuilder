@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { X } from "lucide-react";
 import type { TemplateCustomization } from "@/lib/templates";
 import { TemplateCatalog } from "@/components/template-catalog/template-catalog";
@@ -27,6 +27,15 @@ export function TemplateDrawer({
   onSelectTemplate,
   onCustomizationChange,
 }: TemplateDrawerProps) {
+  const handleClose = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      e.preventDefault();
+      onClose();
+    },
+    [onClose]
+  );
+
   // Escape key handler
   useEffect(() => {
     if (!isOpen) return;
@@ -51,16 +60,14 @@ export function TemplateDrawer({
     };
   }, [isOpen]);
 
+  if (!isOpen) return null;
+
   return (
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-40 bg-black/20 transition-opacity duration-300 ${
-          isOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
-        onClick={onClose}
+        className="fixed inset-0 z-40 bg-black/20"
+        onClick={handleClose}
         aria-hidden="true"
       />
 
@@ -69,9 +76,7 @@ export function TemplateDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="template-drawer-title"
-        className={`fixed right-0 top-0 z-50 flex h-full w-[480px] max-w-[90vw] flex-col bg-background shadow-2xl transition-transform duration-300 ease-in-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className="fixed right-0 top-0 z-50 flex h-full w-[480px] max-w-[90vw] flex-col bg-background shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4 shrink-0">
@@ -83,8 +88,8 @@ export function TemplateDrawer({
           </h2>
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            onClick={handleClose}
+            className="rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
             aria-label="Close template drawer"
           >
             <X className="h-5 w-5" />

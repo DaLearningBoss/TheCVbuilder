@@ -24,6 +24,7 @@ export function useAutosave(
     sectionMeta?: SectionMetaMap;
     templateId?: string;
     templateCustomization?: TemplateCustomization;
+    title?: string;
   }
 ): { saveStatus: SaveStatus } {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
@@ -38,6 +39,7 @@ export function useAutosave(
   const sectionMetaRef = useRef(options?.sectionMeta);
   const templateIdRef = useRef(options?.templateId);
   const templateCustomizationRef = useRef(options?.templateCustomization);
+  const titleRef = useRef(options?.title);
   const cvIdRef = useRef(cvId);
 
   // Keep refs up to date
@@ -47,11 +49,13 @@ export function useAutosave(
   sectionMetaRef.current = options?.sectionMeta;
   templateIdRef.current = options?.templateId;
   templateCustomizationRef.current = options?.templateCustomization;
+  titleRef.current = options?.title;
   cvIdRef.current = cvId;
 
   const sectionMeta = options?.sectionMeta;
   const templateId = options?.templateId;
   const templateCustomization = options?.templateCustomization;
+  const title = options?.title;
 
   const doSave = useCallback(async () => {
     const id = cvIdRef.current;
@@ -82,6 +86,10 @@ export function useAutosave(
       if (tcust && Object.keys(tcust).length > 0) {
         payload.template_customization = tcust as Record<string, unknown>;
       }
+      const t = titleRef.current;
+      if (t) {
+        payload.title = t;
+      }
       await updateCV(id, payload);
       setSaveStatus("saved");
       onSaveSuccessRef.current?.();
@@ -99,7 +107,7 @@ export function useAutosave(
   useEffect(() => {
     if (!cvId) return;
 
-    const serialized = JSON.stringify({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
+    const serialized = JSON.stringify({ content, sectionOrder, sectionMeta, templateId, templateCustomization, title });
 
     // Skip initial mount (no previous content yet)
     if (prevContentRef.current === "") {
@@ -124,7 +132,7 @@ export function useAutosave(
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [cvId, content, sectionOrder, sectionMeta, templateId, templateCustomization, doSave]);
+  }, [cvId, content, sectionOrder, sectionMeta, templateId, templateCustomization, title, doSave]);
 
   // On unmount: fire final save if pending
   useEffect(() => {
