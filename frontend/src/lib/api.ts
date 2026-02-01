@@ -167,3 +167,27 @@ export async function duplicateCV(cvId: string): Promise<CVResponse> {
     method: "POST",
   });
 }
+
+// ---------- AI Interfaces ----------
+
+export interface BulletSuggestion {
+  text: string;
+  rationale: string;
+}
+
+export interface ImproveBulletResponse {
+  suggestions: BulletSuggestion[];
+}
+
+// ---------- AI API functions ----------
+
+export async function improveBullet(
+  bullet: string,
+  context: Record<string, string>,
+  tone: string
+): Promise<ImproveBulletResponse> {
+  return apiClient<ImproveBulletResponse>("/ai/improve-bullet", {
+    method: "POST",
+    body: JSON.stringify({ bullet, context, tone }),
+  });
+}

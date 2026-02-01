@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Sparkles, Trash2, X } from "lucide-react";
+import { BulletImprover } from "@/components/builder/bullet-improver";
 import type { EducationEntry } from "@/lib/cv-types";
 
 const MD_SYNTAX = /[*_`\[]/;
@@ -21,6 +22,10 @@ export function EducationSection({
   onUpdate,
 }: EducationSectionProps) {
   const entries = data ?? [];
+  const [improvingBullet, setImprovingBullet] = useState<{
+    entryId: string;
+    bulletIndex: number;
+  } | null>(null);
 
   const addEntry = useCallback(() => {
     const newEntry: EducationEntry = {
@@ -202,6 +207,18 @@ export function EducationSection({
                           placeholder="GPA, honors, relevant coursework..."
                           className="flex-1"
                         />
+                        {bullet.trim() && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImprovingBullet({ entryId: entry.id, bulletIndex: bIdx })
+                            }
+                            className="p-1 rounded hover:bg-accent transition-colors"
+                            aria-label="Improve bullet with AI"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => removeBullet(entry.id, bIdx)}
@@ -216,6 +233,23 @@ export function EducationSection({
                           <ReactMarkdown>{bullet}</ReactMarkdown>
                         </div>
                       )}
+                      {improvingBullet?.entryId === entry.id &&
+                        improvingBullet.bulletIndex === bIdx && (
+                          <BulletImprover
+                            bullet={bullet}
+                            context={{
+                              institution: entry.institution ?? "",
+                              degree: entry.degree ?? "",
+                              field: entry.field ?? "",
+                              section: "education",
+                            }}
+                            onAccept={(text) => {
+                              updateBullet(entry.id, bIdx, text);
+                              setImprovingBullet(null);
+                            }}
+                            onClose={() => setImprovingBullet(null)}
+                          />
+                        )}
                     </div>
                   ))}
                   <Button
