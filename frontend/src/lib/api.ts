@@ -151,3 +151,19 @@ export async function updateCV(
     body: JSON.stringify(data),
   });
 }
+
+export async function listCVs(): Promise<CVResponse[]> {
+  return apiClient<CVResponse[]>("/cvs");
+}
+
+export async function deleteCV(cvId: string): Promise<void> {
+  return apiClient<void>(`/cvs/${cvId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function duplicateCV(cvId: string): Promise<CVResponse> {
+  return apiClient<CVResponse>(`/cvs/${cvId}/duplicate`, {
+    method: "POST",
+  });
+}

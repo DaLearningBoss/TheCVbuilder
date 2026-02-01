@@ -3,28 +3,34 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { createCV } from "@/lib/api";
+import { createCV, listCVs, deleteCV, duplicateCV } from "@/lib/api";
+import type { CVResponse } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
-import { Plus } from "lucide-react";
+import { CVCard } from "@/components/dashboard/cv-card";
+import { Plus, FileText, LogOut } from "lucide-react";
 
 export default function DashboardPage() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
+  const [cvs, setCvs] = useState<CVResponse[]>([]);
+  const [loadingCvs, setLoadingCvs] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
-  // Redirect unauthenticated users to login
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/login");
     }
   }, [user, isLoading, router]);
+
+  useEffect(() => {
+    if (user) {
+      listCVs()
+        .then(setCvs)
+        .catch(() => setCvs([]))
+        .finally(() => setLoadingCvs(false));
+    }
+  }, [user]);
 
   async function handleCreateCV() {
     if (creating) return;
@@ -37,6 +43,27 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleDuplicate(cvId: string) {
+    if (duplicatingId) return;
+    setDuplicatingId(cvId);
+    try {
+      const newCv = await duplicateCV(cvId);
+      setCvs((prev) => [newCv, ...prev]);
+    } finally {
+      setDuplicatingId(null);
+    }
+  }
+
+  async function handleDelete(cvId: string) {
+    if (!window.confirm("Are you sure you want to delete this CV?")) return;
+    try {
+      await deleteCV(cvId);
+      setCvs((prev) => prev.filter((cv) => cv.id !== cvId));
+    } catch {
+      // silently fail — CV may already be deleted
+    }
+  }
+
   if (isLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center">
@@ -45,48 +72,61 @@ export default function DashboardPage() {
     );
   }
 
-  if (!user) return null; // Redirecting to login
+  if (!user) return null;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-8">
-      <Card className="w-full max-w-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl">Dashboard</CardTitle>
-          <CardDescription>
-            Welcome, {user.full_name || user.email}!
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          <div className="rounded-lg border p-4 space-y-2 text-sm">
-            <p>
-              <span className="font-medium">Email:</span> {user.email}
-            </p>
-            {user.full_name && (
-              <p>
-                <span className="font-medium">Name:</span> {user.full_name}
-              </p>
-            )}
-            <p>
-              <span className="font-medium">Member since:</span>{" "}
-              {new Date(user.created_at).toLocaleDateString()}
+    <main className="min-h-screen p-6 md:p-10">
+      <div className="mx-auto max-w-7xl space-y-8">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">My CVs</h1>
+            <p className="text-sm text-muted-foreground">
+              Welcome, {user.full_name || user.email}
             </p>
           </div>
+          <div className="flex items-center gap-2">
+            <Button onClick={handleCreateCV} disabled={creating}>
+              <Plus className="h-4 w-4" />
+              {creating ? "Creating..." : "New CV"}
+            </Button>
+            <Button variant="outline" size="icon-sm" onClick={logout} title="Log out">
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
 
-          <Button
-            onClick={handleCreateCV}
-            disabled={creating}
-            className="w-full"
-          >
-            <Plus className="h-4 w-4" />
-            {creating ? "Creating..." : "Create New CV"}
-          </Button>
-
-          <Button variant="outline" onClick={logout} className="w-full">
-            Log out
-          </Button>
-        </CardContent>
-      </Card>
+        {/* Content */}
+        {loadingCvs ? (
+          <p className="text-muted-foreground">Loading your CVs...</p>
+        ) : cvs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-4 py-20">
+            <FileText className="h-16 w-16 text-muted-foreground/50" />
+            <div className="text-center">
+              <p className="text-lg font-medium">No CVs yet</p>
+              <p className="text-sm text-muted-foreground">
+                Create your first CV to get started
+              </p>
+            </div>
+            <Button onClick={handleCreateCV} disabled={creating}>
+              <Plus className="h-4 w-4" />
+              {creating ? "Creating..." : "Create your first CV"}
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {cvs.map((cv) => (
+              <CVCard
+                key={cv.id}
+                cv={cv}
+                onDuplicate={handleDuplicate}
+                onDelete={handleDelete}
+                duplicating={duplicatingId === cv.id}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </main>
   );
 }
