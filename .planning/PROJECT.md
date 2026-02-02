@@ -12,50 +12,65 @@ A user can create a professional, ATS-optimized CV and export it as a clean PDF 
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] Step-by-step CV builder (personal details, summary, experience, education, skills, certifications, projects) — Phase 3
+- [x] Sections can be reordered, hidden, or renamed — Phase 4
+- [x] Inline editing with markdown input for bullet points — Phase 3
+- [x] Progress indicator showing completion — Phase 3
+- [x] Undo/redo support — Phase 4
+- [x] Autosave (never lose work) — Phase 3
+- [x] Local storage as backup/fallback for unsaved work — Phase 3
+- [x] Simple auth (email signup) for CV persistence — Phase 2
+- [x] 8+ templates across categories (corporate, technical, creative, executive) — Phase 5
+- [x] Template customization (ATS-safe fonts, spacing/margins, accent color, section order) — Phase 5
+- [x] No two-column layouts, no graphics/icons, no tables (ATS constraints) — Phase 5
+- [x] Split-screen preview: HTML approximation live — Phase 5
+- [x] PDF export (server-side via ReportLab, print-safe, embedded fonts) — built outside roadmap
+- [x] DOCX export (editable, maintains formatting, ATS-compatible) — built outside roadmap
+- [x] AI bullet point improvement (2-3 options per rewrite, accept/reject) — built outside roadmap
+- [x] AI tone control (conservative, modern, executive) — built outside roadmap
+- [x] AI role-based tailoring (paste job description, get keyword suggestions) — built outside roadmap
+- [x] AI quality checks (weak language, cliches, gaps, inconsistent dates) — built outside roadmap
+- [x] Multi-CV management (create, duplicate, label by target role) — built outside roadmap
+- [x] CV import from text/PDF/DOCX with AI parsing — built outside roadmap
 
 ### Active
 
-- [ ] Step-by-step CV builder (personal details, summary, experience, education, skills, certifications, projects)
-- [ ] Sections can be reordered, hidden, or renamed
-- [ ] Inline editing with markdown input for bullet points
-- [ ] Progress indicator showing completion
-- [ ] Undo/redo support
-- [ ] Autosave (never lose work)
-- [ ] AI bullet point improvement (2-3 options per rewrite, accept/reject)
-- [ ] AI role-based tailoring (paste job description, get keyword suggestions)
-- [ ] AI quality checks (weak language, cliches, gaps, inconsistent dates)
-- [ ] AI tone control (conservative, modern, executive)
-- [ ] AI-powered ATS scoring (0-100) with breakdown
-- [ ] Regional ATS rules (US: no photo/age, EU: photo expected, UK: hybrid)
-- [ ] 8+ templates across categories (corporate, technical, creative, executive)
-- [ ] Template customization (ATS-safe fonts, spacing/margins, accent color, section order)
-- [ ] No two-column layouts, no graphics/icons, no tables (ATS constraints)
-- [ ] PDF export (server-side via ReportLab, print-safe, embedded fonts)
-- [ ] DOCX export (editable, maintains formatting, ATS-compatible)
-- [ ] Simple auth (email signup) for CV persistence
-- [ ] Multi-CV management (create, duplicate, label by target role)
-- [ ] Onboarding flow (career stage, industry, region) for personalized defaults
-- [ ] Split-screen preview: HTML approximation live + "Preview as PDF" button for exact render
-- [ ] Local storage as backup/fallback for unsaved work
+- [ ] Stripe checkout + subscription management ($9/mo or $69/yr)
+- [ ] Free vs Pro tier gating (free: 1 CV, basic templates, PDF only; Pro: unlimited)
+- [ ] ATS-focused landing page with static CV hero mockup
+- [ ] 3-5 additional polished templates
+- [ ] Tier-aware middleware (backend enforces limits, frontend shows upgrade prompts)
 
 ### Out of Scope
 
-- Payment tiers / Stripe integration — V1 is fully free, monetization comes later
-- Version history / side-by-side compare — deferred to V2
+- Version history / side-by-side compare — deferred
 - LinkedIn import/export — API complexity, changes frequently
 - Cover letter builder — separate product
-- Portfolio/creative CV layouts — maybe V2
+- Portfolio/creative CV layouts — deferred
 - Team/recruiter features — different product
 - Mobile app — responsive web is enough
-- Job board integrations — not V1
-- Interview prep features — not V1
-- CV review by humans — upsell, not V1
-- Multi-language CV generation — not V1
-- Video CV / interactive elements — not V1
-- OAuth (Google, LinkedIn) — not V1, email signup only
-- Magic link auth — not V1
-- Shareable CV links with analytics — V2
+- Job board integrations — not this milestone
+- Interview prep features — not this milestone
+- CV review by humans — upsell, not this milestone
+- Multi-language CV generation — not this milestone
+- Video CV / interactive elements — not this milestone
+- OAuth (Google, LinkedIn) — not this milestone
+- Magic link auth — not this milestone
+- Shareable CV links with analytics — deferred
+- Onboarding flow — deferred to post-launch
+- AI-powered ATS scoring — deferred to post-launch
+- Regional ATS rules — deferred to post-launch
+
+## Current Milestone: v2.0 Monetization & Launch Readiness
+
+**Goal:** Add Stripe payments, tier gating, a landing page, and polished templates so the product can launch and generate revenue.
+
+**Target features:**
+- Stripe Checkout + subscription management ($9/mo, $69/yr)
+- Free/Pro tier enforcement (backend middleware + frontend upgrade prompts)
+- Public landing page with ATS-focused messaging and static CV hero
+- 3-5 additional polished ATS-safe templates
+- Tier-aware feature gating throughout the app
 
 ## Context
 
@@ -113,7 +128,7 @@ A user can create a professional, ATS-optimized CV and export it as a clean PDF 
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| No payments in V1 | Validate product-market fit before monetizing. All features free. | -- Pending |
+| Monetize in v2.0 | Product has enough features to charge. $9/mo or $69/yr Pro tier. | -- Pending |
 | Email-only auth (no OAuth) | Simplest auth for V1. Google/LinkedIn OAuth deferred. | -- Pending |
 | Next.js + FastAPI split | FastAPI handles AI, PDF gen, DOCX gen natively in Python. Next.js for fast frontend. | -- Pending |
 | GPT-4o-mini over GPT-4o | Cost-effective for CV rewriting. Upgrade if quality insufficient. | -- Pending |
@@ -127,5 +142,10 @@ A user can create a professional, ATS-optimized CV and export it as a clean PDF 
 | Hybrid preview (HTML + PDF) | Fast editing with live HTML preview, exact PDF on demand. | -- Pending |
 | Cache generic AI, fresh for JD-specific | Balance cost and quality. Generic improvements cacheable, job-specific needs fresh calls. | -- Pending |
 
+| Stripe for payments | Industry standard, best docs, handles PCI compliance. | -- Pending |
+| Free tier: 1 CV, basic templates, PDF only | Low enough to try, limited enough to convert. No AI on free. | -- Pending |
+| ATS-focused landing page | 77% of job seekers have ATS anxiety. Strongest hook for the target market. | -- Pending |
+| Static hero mockup (not interactive demo) | Fastest to build, gets the value across without complexity. | -- Pending |
+
 ---
-*Last updated: 2026-01-29 after initialization*
+*Last updated: 2026-02-02 after milestone v2.0 initialization*
