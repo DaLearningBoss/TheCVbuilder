@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { createCV, listCVs, deleteCV, duplicateCV } from "@/lib/api";
+import { createCV, listCVs, deleteCV, duplicateCV, updateCV } from "@/lib/api";
 import type { CVResponse } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { CVCard } from "@/components/dashboard/cv-card";
-import { Plus, FileText, LogOut } from "lucide-react";
+import { ImportCVDrawer } from "@/components/builder/import-cv-drawer";
+import type { CVContent } from "@/lib/cv-types";
+import { Plus, FileText, LogOut, Upload } from "lucide-react";
 
 export default function DashboardPage() {
   const { user, isLoading, logout } = useAuth();
@@ -16,6 +18,8 @@ export default function DashboardPage() {
   const [loadingCvs, setLoadingCvs] = useState(true);
   const [creating, setCreating] = useState(false);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [isImportDrawerOpen, setIsImportDrawerOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -64,6 +68,18 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleImportCV(importedContent: CVContent) {
+    if (importing) return;
+    setImporting(true);
+    try {
+      const cv = await createCV("Imported CV");
+      await updateCV(cv.id, { content: importedContent as Record<string, unknown> });
+      router.push(`/builder/${cv.id}`);
+    } catch {
+      setImporting(false);
+    }
+  }
+
   if (isLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center">
@@ -86,6 +102,14 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsImportDrawerOpen(true)}
+              disabled={importing}
+            >
+              <Upload className="h-4 w-4" />
+              {importing ? "Importing..." : "Import CV"}
+            </Button>
             <Button onClick={handleCreateCV} disabled={creating}>
               <Plus className="h-4 w-4" />
               {creating ? "Creating..." : "New CV"}
@@ -127,6 +151,14 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Import CV drawer */}
+      <ImportCVDrawer
+        isOpen={isImportDrawerOpen}
+        onClose={() => setIsImportDrawerOpen(false)}
+        mode="create"
+        onImport={handleImportCV}
+      />
     </main>
   );
 }

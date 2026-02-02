@@ -3,6 +3,8 @@
 import { useCallback, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Label } from "@/components/ui/label";
+import { ContentWarningBadge } from "@/components/builder/content-warning-badge";
+import { useContentWarnings } from "@/hooks/use-content-warnings";
 import type { SummaryContent } from "@/lib/cv-types";
 
 const MAX_CHARS = 500;
@@ -16,6 +18,7 @@ export function SummarySection({ data, onUpdate }: SummarySectionProps) {
   const text = data?.text ?? "";
   const charCount = text.length;
   const [showPreview, setShowPreview] = useState(false);
+  const warnings = useContentWarnings({ text });
 
   const handleChange = useCallback(
     (value: string) => {
@@ -44,6 +47,7 @@ export function SummarySection({ data, onUpdate }: SummarySectionProps) {
           className="flex min-h-[120px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-y"
           rows={5}
         />
+        <ContentWarningBadge warnings={warnings} />
         <div className="flex items-center justify-between">
           <button
             type="button"

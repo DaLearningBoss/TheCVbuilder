@@ -168,6 +168,37 @@ export async function duplicateCV(cvId: string): Promise<CVResponse> {
   });
 }
 
+// ---------- FormData API client (file uploads) ----------
+
+export async function apiFormData<T>(
+  endpoint: string,
+  formData: FormData
+): Promise<T> {
+  const url = `${API_BASE_URL}${endpoint}`;
+
+  const headers: Record<string, string> = {};
+  // Do NOT set Content-Type — let the browser set multipart boundary automatically
+
+  const token = getAuthToken();
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers,
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const detail = body?.detail ?? `${response.status} ${response.statusText}`;
+    throw new Error(detail);
+  }
+
+  return response.json();
+}
+
 // ---------- AI Interfaces ----------
 
 export interface BulletSuggestion {
@@ -177,6 +208,35 @@ export interface BulletSuggestion {
 
 export interface ImproveBulletResponse {
   suggestions: BulletSuggestion[];
+}
+
+export interface KeywordMatch {
+  keyword: string;
+  found_in: string[];
+}
+
+export interface KeywordSuggestion {
+  keyword: string;
+  importance: string;
+  suggestion: string;
+}
+
+export interface AnalyzeJDResponse {
+  matched_keywords: KeywordMatch[];
+  missing_keywords: KeywordSuggestion[];
+  overall_match_score: number;
+  summary: string;
+}
+
+export interface GapFramingSuggestion {
+  framing_type: string;
+  title: string;
+  description: string;
+  rationale: string;
+}
+
+export interface SuggestGapFramingResponse {
+  suggestions: GapFramingSuggestion[];
 }
 
 // ---------- AI API functions ----------
@@ -190,4 +250,63 @@ export async function improveBullet(
     method: "POST",
     body: JSON.stringify({ bullet, context, tone }),
   });
+}
+
+export async function analyzeJobDescription(
+  jobDescription: string,
+  cvContent: Record<string, unknown>,
+  targetRole?: string | null
+): Promise<AnalyzeJDResponse> {
+  return apiClient<AnalyzeJDResponse>("/ai/analyze-jd", {
+    method: "POST",
+    body: JSON.stringify({
+      job_description: jobDescription,
+      cv_content: cvContent,
+      target_role: targetRole ?? null,
+    }),
+  });
+}
+
+export async function suggestGapFraming(
+  gapStart: string,
+  gapEnd: string,
+  gapMonths: number,
+  roleBefore?: string | null,
+  roleAfter?: string | null,
+  cvContext?: Record<string, unknown>
+): Promise<SuggestGapFramingResponse> {
+  return apiClient<SuggestGapFramingResponse>("/ai/suggest-gap-framing", {
+    method: "POST",
+    body: JSON.stringify({
+      gap_start: gapStart,
+      gap_end: gapEnd,
+      gap_months: gapMonths,
+      role_before: roleBefore ?? null,
+      role_after: roleAfter ?? null,
+      cv_context: cvContext ?? {},
+    }),
+  });
+}
+
+// ---------- CV Import ----------
+
+export interface ParseCVResponse {
+  parsed_content: Record<string, unknown>;
+}
+
+export async function parseCVFromText(
+  text: string
+): Promise<ParseCVResponse> {
+  return apiClient<ParseCVResponse>("/ai/parse-cv/text", {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+}
+
+export async function parseCVFromFile(
+  file: File
+): Promise<ParseCVResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return apiFormData<ParseCVResponse>("/ai/parse-cv/file", formData);
 }

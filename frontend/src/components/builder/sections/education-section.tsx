@@ -8,9 +8,102 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Sparkles, Trash2, X } from "lucide-react";
 import { BulletImprover } from "@/components/builder/bullet-improver";
+import { ContentWarningBadge } from "@/components/builder/content-warning-badge";
+import { useContentWarnings } from "@/hooks/use-content-warnings";
 import type { EducationEntry } from "@/lib/cv-types";
 
 const MD_SYNTAX = /[*_`\[]/;
+
+// ---------- BulletRow sub-component ----------
+
+interface BulletRowProps {
+  bullet: string;
+  entryId: string;
+  bulletIndex: number;
+  context: Record<string, string>;
+  isImproving: boolean;
+  onUpdate: (value: string) => void;
+  onRemove: () => void;
+  onImprove: () => void;
+  onAcceptImprovement: (text: string) => void;
+  onCloseImprover: () => void;
+}
+
+function BulletRow({
+  bullet,
+  context,
+  isImproving,
+  onUpdate,
+  onRemove,
+  onImprove,
+  onAcceptImprovement,
+  onCloseImprover,
+}: BulletRowProps) {
+  const warnings = useContentWarnings({ text: bullet });
+
+  return (
+    <div>
+      <div className="flex items-center gap-2">
+        <span className="text-muted-foreground text-xs mt-0.5">-</span>
+        <Input
+          value={bullet}
+          onChange={(e) => onUpdate(e.target.value)}
+          placeholder="GPA, honors, relevant coursework..."
+          className="flex-1"
+        />
+        {bullet.trim() && (
+          <button
+            type="button"
+            onClick={onImprove}
+            className="p-1 rounded hover:bg-accent transition-colors"
+            aria-label="Improve bullet with AI"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onRemove}
+          className="p-1 rounded hover:bg-accent transition-colors"
+          aria-label="Remove bullet"
+        >
+          <X className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+      </div>
+      {bullet && MD_SYNTAX.test(bullet) && (
+        <div className="mt-1 ml-4 rounded bg-muted px-3 py-1.5 text-sm prose prose-sm prose-neutral max-w-none [&>p]:m-0">
+          <ReactMarkdown>{bullet}</ReactMarkdown>
+        </div>
+      )}
+      <ContentWarningBadge warnings={warnings} />
+      {isImproving && (
+        <BulletImprover
+          bullet={bullet}
+          context={context}
+          onAccept={onAcceptImprovement}
+          onClose={onCloseImprover}
+        />
+      )}
+    </div>
+  );
+}
+
+// ---------- DateWarnings sub-component ----------
+
+function DateWarnings({
+  start_date,
+  end_date,
+}: {
+  start_date?: string;
+  end_date?: string;
+}) {
+  const warnings = useContentWarnings({
+    dates: { start_date, end_date },
+  });
+  return <ContentWarningBadge warnings={warnings} />;
+}
+
+// ---------- Main component ----------
 
 interface EducationSectionProps {
   data?: EducationEntry[];
@@ -190,67 +283,47 @@ export function EducationSection({
                   </div>
                 </div>
 
+                {/* Date warnings */}
+                <DateWarnings
+                  start_date={entry.start_date}
+                  end_date={entry.end_date}
+                />
+
                 {/* Bullets */}
                 <div className="mt-4 space-y-2">
                   <Label>Additional Details</Label>
                   {(entry.bullets ?? []).map((bullet, bIdx) => (
-                    <div key={bIdx}>
-                      <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground text-xs mt-0.5">
-                          -
-                        </span>
-                        <Input
-                          value={bullet}
-                          onChange={(e) =>
-                            updateBullet(entry.id, bIdx, e.target.value)
-                          }
-                          placeholder="GPA, honors, relevant coursework..."
-                          className="flex-1"
-                        />
-                        {bullet.trim() && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setImprovingBullet({ entryId: entry.id, bulletIndex: bIdx })
-                            }
-                            className="p-1 rounded hover:bg-accent transition-colors"
-                            aria-label="Improve bullet with AI"
-                          >
-                            <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => removeBullet(entry.id, bIdx)}
-                          className="p-1 rounded hover:bg-accent transition-colors"
-                          aria-label="Remove bullet"
-                        >
-                          <X className="h-3.5 w-3.5 text-muted-foreground" />
-                        </button>
-                      </div>
-                      {bullet && MD_SYNTAX.test(bullet) && (
-                        <div className="mt-1 ml-4 rounded bg-muted px-3 py-1.5 text-sm prose prose-sm prose-neutral max-w-none [&>p]:m-0">
-                          <ReactMarkdown>{bullet}</ReactMarkdown>
-                        </div>
-                      )}
-                      {improvingBullet?.entryId === entry.id &&
-                        improvingBullet.bulletIndex === bIdx && (
-                          <BulletImprover
-                            bullet={bullet}
-                            context={{
-                              institution: entry.institution ?? "",
-                              degree: entry.degree ?? "",
-                              field: entry.field ?? "",
-                              section: "education",
-                            }}
-                            onAccept={(text) => {
-                              updateBullet(entry.id, bIdx, text);
-                              setImprovingBullet(null);
-                            }}
-                            onClose={() => setImprovingBullet(null)}
-                          />
-                        )}
-                    </div>
+                    <BulletRow
+                      key={bIdx}
+                      bullet={bullet}
+                      entryId={entry.id}
+                      bulletIndex={bIdx}
+                      context={{
+                        institution: entry.institution ?? "",
+                        degree: entry.degree ?? "",
+                        field: entry.field ?? "",
+                        section: "education",
+                      }}
+                      isImproving={
+                        improvingBullet?.entryId === entry.id &&
+                        improvingBullet.bulletIndex === bIdx
+                      }
+                      onUpdate={(value) =>
+                        updateBullet(entry.id, bIdx, value)
+                      }
+                      onRemove={() => removeBullet(entry.id, bIdx)}
+                      onImprove={() =>
+                        setImprovingBullet({
+                          entryId: entry.id,
+                          bulletIndex: bIdx,
+                        })
+                      }
+                      onAcceptImprovement={(text) => {
+                        updateBullet(entry.id, bIdx, text);
+                        setImprovingBullet(null);
+                      }}
+                      onCloseImprover={() => setImprovingBullet(null)}
+                    />
                   ))}
                   <Button
                     variant="ghost"

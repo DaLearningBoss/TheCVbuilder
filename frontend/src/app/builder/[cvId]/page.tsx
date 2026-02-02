@@ -30,9 +30,10 @@ import { ProjectsSection } from "@/components/builder/sections/projects-section"
 import { PreviewPanel } from "@/components/builder/preview-panel";
 import { TemplateDrawer } from "@/components/builder/template-drawer";
 import { JDTailoringDrawer } from "@/components/builder/jd-tailoring-drawer";
+import { ImportCVDrawer } from "@/components/builder/import-cv-drawer";
 import type { TemplateCustomization } from "@/lib/templates";
 import { ExportMenu } from "@/components/builder/export-menu";
-import { Undo2, Redo2, Palette, Target } from "lucide-react";
+import { Undo2, Redo2, Palette, Target, Upload } from "lucide-react";
 
 // ---------- Completion checks ----------
 
@@ -163,6 +164,7 @@ export default function BuilderPage() {
   const [templateCustomization, setTemplateCustomization] = useState<TemplateCustomization>({});
   const [isTemplateDrawerOpen, setIsTemplateDrawerOpen] = useState(false);
   const [isJDDrawerOpen, setIsJDDrawerOpen] = useState(false);
+  const [isImportDrawerOpen, setIsImportDrawerOpen] = useState(false);
 
   // Compute visible sections (exclude hidden)
   const visibleSections = useMemo(
@@ -327,6 +329,15 @@ export default function BuilderPage() {
     clearBackup();
     setShowRecoveryBanner(false);
   }, [clearBackup]);
+
+  // Import merge handler — pushes undo snapshot then merges imported sections
+  const handleImportContent = useCallback(
+    (importedContent: CVContent) => {
+      pushState({ content, sectionOrder, sectionMeta, templateId, templateCustomization });
+      setContent((prev) => ({ ...prev, ...importedContent }));
+    },
+    [content, sectionOrder, sectionMeta, templateId, templateCustomization, pushState]
+  );
 
   // Section management handlers
   const handleReorder = useCallback(
@@ -537,6 +548,14 @@ export default function BuilderPage() {
                 <Redo2 className="h-4 w-4" />
               </button>
             </div>
+            <button
+              onClick={() => setIsImportDrawerOpen(true)}
+              className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              title="Import CV"
+              aria-label="Import CV"
+            >
+              <Upload className="h-4 w-4" />
+            </button>
             <ExportMenu cvId={cvId} />
             <button
               onClick={() => setIsJDDrawerOpen(true)}
@@ -610,6 +629,15 @@ export default function BuilderPage() {
           </div>
         </div>
       </div>
+
+      {/* Import CV drawer overlay */}
+      <ImportCVDrawer
+        isOpen={isImportDrawerOpen}
+        onClose={() => setIsImportDrawerOpen(false)}
+        mode="merge"
+        existingContent={content}
+        onImport={handleImportContent}
+      />
 
       {/* JD Tailoring drawer overlay */}
       <JDTailoringDrawer
