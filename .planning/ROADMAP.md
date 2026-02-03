@@ -240,10 +240,10 @@ Plans:
   3. Free user attempting DOCX export receives 403 error (PDF export works)
   4. Free user attempting to use AI features (bullet improvement, JD tailoring, quality checks) receives 403 error
   5. All tier limits are enforced at the API level regardless of frontend behavior (security cannot be bypassed)
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 13-01: TBD
+- [ ] 13-01-PLAN.md — Tier checking dependencies, CV/template limits, DOCX and AI endpoint gating
 
 ### Phase 14: Frontend Tier UX
 **Goal**: Users clearly understand their tier, see what they're missing, and can upgrade seamlessly
@@ -324,7 +324,7 @@ Plans:
 | 10. Multi-CV Management | v1.0 | 0/TBD | Not started | - |
 | 11. Onboarding | v1.0 | 0/TBD | Not started | - |
 | 12. Stripe Infrastructure | v2.0 | 0/6 | Ready to execute | - |
-| 13. Backend Tier Enforcement | v2.0 | 0/TBD | Not started | - |
+| 13. Backend Tier Enforcement | v2.0 | 0/1 | Ready to execute | - |
 | 14. Frontend Tier UX | v2.0 | 0/TBD | Not started | - |
 | 15. Landing Page | v2.0 | 0/TBD | Not started | - |
 | 16. Pro Templates | v2.0 | 0/TBD | Not started | - |
