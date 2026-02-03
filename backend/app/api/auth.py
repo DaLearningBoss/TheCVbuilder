@@ -39,6 +39,9 @@ class UserResponse(BaseModel):
     email: str
     full_name: str | None
     created_at: datetime
+    subscription_tier: str
+    subscription_status: str
+    tier_valid_until: datetime | None
 
 
 # ---------- Endpoints ----------
@@ -89,4 +92,7 @@ def me(current_user: User = Depends(get_current_user)):
         email=current_user.email,
         full_name=current_user.full_name,
         created_at=current_user.created_at,
+        subscription_tier=current_user.subscription_tier,
+        subscription_status=current_user.subscription_status,
+        tier_valid_until=current_user.tier_valid_until,
     )

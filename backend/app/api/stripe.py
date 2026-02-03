@@ -27,6 +27,14 @@ class CheckoutResponse(BaseModel):
     session_id: str
 
 
+class PortalRequest(BaseModel):
+    return_url: str
+
+
+class PortalResponse(BaseModel):
+    portal_url: str
+
+
 @router.post("/checkout", response_model=CheckoutResponse)
 def create_checkout_session(
     body: CheckoutRequest,
@@ -89,6 +97,31 @@ def create_checkout_session(
             checkout_url=checkout_session.url,
             session_id=checkout_session.id,
         )
+
+    except stripe.StripeError as e:
+        raise HTTPException(status_code=500, detail=f"Stripe error: {str(e)}")
+
+
+@router.post("/portal", response_model=PortalResponse)
+def create_portal_session(
+    body: PortalRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Create a Stripe Customer Portal session for subscription management."""
+
+    if not current_user.stripe_customer_id:
+        raise HTTPException(
+            status_code=400,
+            detail="No subscription found. Please subscribe first."
+        )
+
+    try:
+        portal_session = stripe.billing_portal.Session.create(
+            customer=current_user.stripe_customer_id,
+            return_url=body.return_url,
+        )
+
+        return PortalResponse(portal_url=portal_session.url)
 
     except stripe.StripeError as e:
         raise HTTPException(status_code=500, detail=f"Stripe error: {str(e)}")

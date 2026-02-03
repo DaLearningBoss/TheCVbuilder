@@ -61,6 +61,9 @@ export interface UserResponse {
   email: string;
   full_name: string | null;
   created_at: string;
+  subscription_tier: string;
+  subscription_status: string;
+  tier_valid_until: string | null;
 }
 
 // ---------- Health ----------
@@ -309,4 +312,47 @@ export async function parseCVFromFile(
   const formData = new FormData();
   formData.append("file", file);
   return apiFormData<ParseCVResponse>("/ai/parse-cv/file", formData);
+}
+
+// ---------- Stripe Interfaces ----------
+
+export interface CheckoutRequest {
+  price_type: "monthly" | "yearly";
+  success_url: string;
+  cancel_url: string;
+}
+
+export interface CheckoutResponse {
+  checkout_url: string;
+  session_id: string;
+}
+
+export interface PortalResponse {
+  portal_url: string;
+}
+
+// ---------- Stripe API functions ----------
+
+export async function createCheckoutSession(
+  priceType: "monthly" | "yearly",
+  successUrl: string,
+  cancelUrl: string
+): Promise<CheckoutResponse> {
+  return apiClient<CheckoutResponse>("/stripe/checkout", {
+    method: "POST",
+    body: JSON.stringify({
+      price_type: priceType,
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+    }),
+  });
+}
+
+export async function createPortalSession(
+  returnUrl: string
+): Promise<PortalResponse> {
+  return apiClient<PortalResponse>("/stripe/portal", {
+    method: "POST",
+    body: JSON.stringify({ return_url: returnUrl }),
+  });
 }

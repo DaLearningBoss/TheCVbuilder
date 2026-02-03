@@ -22,6 +22,7 @@ import {
 interface AuthContextType {
   user: UserResponse | null;
   isLoading: boolean;
+  isPro: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (
     email: string,
@@ -89,8 +90,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/login");
   }, [router]);
 
+  // Compute isPro from subscription tier
+  const isPro = user?.subscription_tier === "pro";
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, isPro, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
