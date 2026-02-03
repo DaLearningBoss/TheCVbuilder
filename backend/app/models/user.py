@@ -14,3 +14,9 @@ class User(SQLModel, table=True):
     is_active: bool = Field(default=True)
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    # Subscription fields
+    subscription_tier: str = Field(default="free", max_length=20)  # "free" | "pro"
+    stripe_customer_id: str | None = Field(default=None, max_length=255, index=True)
+    subscription_status: str = Field(default="none", max_length=20)  # "none" | "active" | "past_due" | "canceled"
+    tier_valid_until: datetime | None = Field(default=None)
