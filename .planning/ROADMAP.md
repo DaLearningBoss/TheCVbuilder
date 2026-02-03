@@ -220,11 +220,15 @@ Plans:
   3. User can access Stripe Customer Portal to view invoices, update payment method, and cancel subscription
   4. When user cancels, they keep Pro access until their billing period ends (grace period honored)
   5. User's subscription status (tier, Stripe customer ID, period end date) is visible in their account settings
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
-- [ ] 12-01: TBD
-- [ ] 12-02: TBD
+- [ ] 12-01-PLAN.md — Add Stripe SDK, config, User model subscription fields, and database migration
+- [ ] 12-02-PLAN.md — Create Stripe Checkout session endpoint for payment initiation
+- [ ] 12-03-PLAN.md — Implement webhook handler for subscription state management
+- [ ] 12-04-PLAN.md — Add Customer Portal endpoint and expose subscription info in auth response
+- [ ] 12-05-PLAN.md — Add frontend API functions and auth context support for Stripe
+- [ ] 12-06-PLAN.md — Create checkout success/cancel pages and settings page with subscription info
 
 ### Phase 13: Backend Tier Enforcement
 **Goal**: Server enforces all tier limits so Pro features cannot be accessed without payment
@@ -319,7 +323,7 @@ Plans:
 | 9. ATS Optimization | v1.0 | 0/TBD | Not started | - |
 | 10. Multi-CV Management | v1.0 | 0/TBD | Not started | - |
 | 11. Onboarding | v1.0 | 0/TBD | Not started | - |
-| 12. Stripe Infrastructure | v2.0 | 0/TBD | Not started | - |
+| 12. Stripe Infrastructure | v2.0 | 0/6 | Ready to execute | - |
 | 13. Backend Tier Enforcement | v2.0 | 0/TBD | Not started | - |
 | 14. Frontend Tier UX | v2.0 | 0/TBD | Not started | - |
 | 15. Landing Page | v2.0 | 0/TBD | Not started | - |
