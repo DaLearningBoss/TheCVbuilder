@@ -98,38 +98,38 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PAY-01 | TBD | Pending |
-| PAY-02 | TBD | Pending |
-| PAY-03 | TBD | Pending |
-| PAY-04 | TBD | Pending |
-| PAY-05 | TBD | Pending |
-| GATE-01 | TBD | Pending |
-| GATE-02 | TBD | Pending |
-| GATE-03 | TBD | Pending |
-| GATE-04 | TBD | Pending |
-| GATE-05 | TBD | Pending |
-| GATE-06 | TBD | Pending |
-| GATE-07 | TBD | Pending |
-| GATE-08 | TBD | Pending |
-| GATE-09 | TBD | Pending |
-| LAND-01 | TBD | Pending |
-| LAND-02 | TBD | Pending |
-| LAND-03 | TBD | Pending |
-| LAND-04 | TBD | Pending |
-| LAND-05 | TBD | Pending |
-| LAND-06 | TBD | Pending |
-| TMPL-01 | TBD | Pending |
-| TMPL-02 | TBD | Pending |
-| PH-01 | TBD | Pending |
-| PH-02 | TBD | Pending |
-| PH-03 | TBD | Pending |
-| PH-04 | TBD | Pending |
+| PAY-01 | Phase 12 | Pending |
+| PAY-02 | Phase 12 | Pending |
+| PAY-03 | Phase 12 | Pending |
+| PAY-04 | Phase 12 | Pending |
+| PAY-05 | Phase 12 | Pending |
+| GATE-01 | Phase 13 | Pending |
+| GATE-02 | Phase 13 | Pending |
+| GATE-03 | Phase 13 | Pending |
+| GATE-04 | Phase 13 | Pending |
+| GATE-05 | Phase 13 | Pending |
+| GATE-06 | Phase 14 | Pending |
+| GATE-07 | Phase 14 | Pending |
+| GATE-08 | Phase 14 | Pending |
+| GATE-09 | Phase 14 | Pending |
+| LAND-01 | Phase 15 | Pending |
+| LAND-02 | Phase 15 | Pending |
+| LAND-03 | Phase 15 | Pending |
+| LAND-04 | Phase 15 | Pending |
+| LAND-05 | Phase 15 | Pending |
+| LAND-06 | Phase 15 | Pending |
+| TMPL-01 | Phase 16 | Pending |
+| TMPL-02 | Phase 16 | Pending |
+| PH-01 | Phase 17 | Pending |
+| PH-02 | Phase 17 | Pending |
+| PH-03 | Phase 17 | Pending |
+| PH-04 | Phase 17 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 26 total
-- Mapped to phases: 0
-- Unmapped: 26 (pending roadmap creation)
+- Mapped to phases: 26
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-02*
-*Last updated: 2026-02-02 after research synthesis*
+*Last updated: 2026-02-03 after roadmap creation*

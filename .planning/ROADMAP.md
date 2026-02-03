@@ -1,10 +1,14 @@
 # Roadmap: TheCVbuilder
 
-## Overview
+## Milestones
 
-TheCVbuilder delivers a complete CV creation experience across 11 phases: from project scaffolding and authentication through a guided step-by-step builder, template system, PDF/DOCX export, transparent AI assistance, ATS optimization, and finally multi-CV management with personalized onboarding. The critical path runs Foundation through Export (Phases 1-6), delivering a fully functional CV builder before layering on the AI differentiators (Phases 7-9) and polish features (Phases 10-11).
+- ✅ **v1.0 MVP** - Phases 1-11 (core CV builder shipped)
+- 🚧 **v2.0 Monetization & Launch Readiness** - Phases 12-17 (in progress)
 
 ## Phases
+
+<details>
+<summary>v1.0 MVP (Phases 1-11)</summary>
 
 **Phase Numbering:**
 - Integer phases (1, 2, 3): Planned milestone work
@@ -16,15 +20,13 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Authentication** - Email signup/login with persistent sessions
 - [x] **Phase 3: Core CV Builder** - Step-by-step guided flow with autosave and markdown editing
 - [x] **Phase 4: Builder Interactions** - Drag-and-drop section reordering and undo/redo
-- [ ] **Phase 5: Templates & Preview** - ATS-safe template catalog with live split-screen preview
+- [x] **Phase 5: Templates & Preview** - ATS-safe template catalog with live split-screen preview
 - [ ] **Phase 6: Export Pipeline** - PDF and DOCX export with on-demand PDF preview
 - [ ] **Phase 7: AI Bullet Improvement** - Transparent AI rewriting with options, rationale, and tone control
 - [ ] **Phase 8: AI Analysis & Tailoring** - Job description tailoring, quality checks, and gap detection
 - [ ] **Phase 9: ATS Optimization** - AI-powered ATS scoring with keyword analysis and regional rules
 - [ ] **Phase 10: Multi-CV Management** - Dashboard with multiple CVs, duplication, and role labeling
 - [ ] **Phase 11: Onboarding** - Career stage, industry, and region selection with personalized defaults
-
-## Phase Details
 
 ### Phase 1: Foundation
 **Goal**: Both services running locally with a connected database and deployable to Railway, providing the skeleton that all features build on
@@ -104,9 +106,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — Template type system, 8 ATS-safe template definitions, registry, and CVRenderer component
-- [ ] 05-02-PLAN.md — Template catalog browser UI, customization panel, and API persistence for template choices
-- [ ] 05-03-PLAN.md — Live split-screen preview integration with builder page and template drawer
+- [x] 05-01-PLAN.md — Template type system, 8 ATS-safe template definitions, registry, and CVRenderer component
+- [x] 05-02-PLAN.md — Template catalog browser UI, customization panel, and API persistence for template choices
+- [x] 05-03-PLAN.md — Live split-screen preview integration with builder page and template drawer
 
 ### Phase 6: Export Pipeline
 **Goal**: Users can export their CV as a professional PDF or editable DOCX, and preview the exact PDF output on demand
@@ -193,23 +195,133 @@ Plans:
 Plans:
 - [ ] 11-01: TBD
 
+</details>
+
+### v2.0 Monetization & Launch Readiness (In Progress)
+
+**Milestone Goal:** Add Stripe payments, tier gating, a landing page, and polished templates so the product can launch and generate revenue.
+
+- [ ] **Phase 12: Stripe Infrastructure** - Database schema, webhook handler, checkout and portal session endpoints
+- [ ] **Phase 13: Backend Tier Enforcement** - Server-side tier checks on CV count, templates, DOCX, and AI endpoints
+- [ ] **Phase 14: Frontend Tier UX** - Tier context, upgrade prompts, and Pro badges in UI
+- [ ] **Phase 15: Landing Page** - Public marketing page with hero, features, pricing, and OG meta tags
+- [ ] **Phase 16: Pro Templates** - 3-5 new Pro-exclusive ATS-safe templates with tier badges
+- [ ] **Phase 17: Product Hunt Launch** - Launch assets, traffic scaling, and Coming Soon page
+
+## Phase Details (v2.0)
+
+### Phase 12: Stripe Infrastructure
+**Goal**: Stripe payments fully integrated with webhook-driven subscription state management
+**Depends on**: Phase 2 (needs user authentication)
+**Requirements**: PAY-01, PAY-02, PAY-03, PAY-04, PAY-05
+**Success Criteria** (what must be TRUE):
+  1. User can click "Upgrade to Pro" and complete payment via Stripe-hosted Checkout page ($9/mo or $69/yr)
+  2. After payment completes, user's tier updates to Pro without manual intervention (webhook processes automatically)
+  3. User can access Stripe Customer Portal to view invoices, update payment method, and cancel subscription
+  4. When user cancels, they keep Pro access until their billing period ends (grace period honored)
+  5. User's subscription status (tier, Stripe customer ID, period end date) is visible in their account settings
+**Plans**: TBD
+
+Plans:
+- [ ] 12-01: TBD
+- [ ] 12-02: TBD
+
+### Phase 13: Backend Tier Enforcement
+**Goal**: Server enforces all tier limits so Pro features cannot be accessed without payment
+**Depends on**: Phase 12 (needs subscription state in database)
+**Requirements**: GATE-01, GATE-02, GATE-03, GATE-04, GATE-05
+**Success Criteria** (what must be TRUE):
+  1. Free user attempting to create a second CV receives 403 error with upgrade prompt
+  2. Free user can only access basic templates (3-4); API rejects requests to use Pro templates
+  3. Free user attempting DOCX export receives 403 error (PDF export works)
+  4. Free user attempting to use AI features (bullet improvement, JD tailoring, quality checks) receives 403 error
+  5. All tier limits are enforced at the API level regardless of frontend behavior (security cannot be bypassed)
+**Plans**: TBD
+
+Plans:
+- [ ] 13-01: TBD
+
+### Phase 14: Frontend Tier UX
+**Goal**: Users clearly understand their tier, see what they're missing, and can upgrade seamlessly
+**Depends on**: Phase 13 (backend must enforce before frontend shows gates)
+**Requirements**: GATE-06, GATE-07, GATE-08, GATE-09
+**Success Criteria** (what must be TRUE):
+  1. User sees their current tier (Free/Pro) and upgrade option in the navigation or settings
+  2. When free user hits a feature gate (AI, DOCX, second CV), they see a contextual upgrade prompt showing what they're missing
+  3. Pro templates in the template catalog show "Pro" badge; free users can preview but cannot select them
+  4. When Pro subscription expires, user retains read-only access to existing CVs beyond the free limit but cannot create new ones
+**Plans**: TBD
+
+Plans:
+- [ ] 14-01: TBD
+- [ ] 14-02: TBD
+
+### Phase 15: Landing Page
+**Goal**: Public marketing page that converts visitors to signups with clear ATS-focused messaging
+**Depends on**: Nothing (can develop in parallel with payment phases)
+**Requirements**: LAND-01, LAND-02, LAND-03, LAND-04, LAND-05, LAND-06
+**Success Criteria** (what must be TRUE):
+  1. Visitor can access the landing page at the root URL without being logged in
+  2. Hero section communicates the ATS value proposition with a compelling headline and static CV mockup
+  3. Features section highlights key capabilities (AI assistance, ATS optimization, PDF+DOCX export)
+  4. Pricing section shows Free vs Pro comparison with transparent pricing ($9/mo or $69/yr)
+  5. Page is fully responsive and looks professional on mobile devices
+  6. Page has proper OG meta tags so links shared on Twitter/LinkedIn show preview image and description
+**Plans**: TBD
+
+Plans:
+- [ ] 15-01: TBD
+- [ ] 15-02: TBD
+
+### Phase 16: Pro Templates
+**Goal**: Pro tier has visually superior templates that drive upgrades through template envy
+**Depends on**: Phase 5 (uses existing template system)
+**Requirements**: TMPL-01, TMPL-02
+**Success Criteria** (what must be TRUE):
+  1. Template catalog includes 3-5 new Pro-exclusive templates with noticeably more polished designs
+  2. All templates (Free and Pro) have tier metadata that the system uses for filtering and display
+  3. Template catalog shows "Pro" badges and free users can preview Pro templates with a lock overlay and upgrade CTA
+**Plans**: TBD
+
+Plans:
+- [ ] 16-01: TBD
+
+### Phase 17: Product Hunt Launch
+**Goal**: Everything ready for a successful Product Hunt launch with assets, scaling, and community preparation
+**Depends on**: Phases 12-16 (product must be complete before launch)
+**Requirements**: PH-01, PH-02, PH-03, PH-04
+**Success Criteria** (what must be TRUE):
+  1. Product Hunt assets are created: 240x240 thumbnail, 2+ gallery images at 1270x760
+  2. Product Hunt tagline (under 60 chars) and maker comment are written and reviewed
+  3. Railway is configured to handle traffic spike: horizontal scaling enabled, landing page cached as static
+  4. Product Hunt "Coming Soon" page is live and collecting followers before launch day
+**Plans**: TBD
+
+Plans:
+- [ ] 17-01: TBD
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11
+- v1.0: Phases 1-11 (sequential, some parallel-capable)
+- v2.0: Phase 12 -> 13 -> 14 -> 15 -> 16 -> 17 (15-16 can parallel with 12-14)
 
-Note: Phases 4, 7, and 10 can technically start after Phase 3 completes (parallel-capable), but sequential execution is the default for solo development.
-
-| Phase | Plans Complete | Status | Completed |
-|-------|---------------|--------|-----------|
-| 1. Foundation | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
-| 2. Authentication | 2/2 | Complete | 2026-01-31 |
-| 3. Core CV Builder | 3/3 | Complete | 2026-01-31 |
-| 4. Builder Interactions | 2/2 | Complete | 2026-01-31 |
-| 5. Templates & Preview | 0/3 | Not started | - |
-| 6. Export Pipeline | 0/TBD | Not started | - |
-| 7. AI Bullet Improvement | 0/TBD | Not started | - |
-| 8. AI Analysis & Tailoring | 0/TBD | Not started | - |
-| 9. ATS Optimization | 0/TBD | Not started | - |
-| 10. Multi-CV Management | 0/TBD | Not started | - |
-| 11. Onboarding | 0/TBD | Not started | - |
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 1. Foundation | v1.0 | 4/4 | Complete (Railway deploy deferred) | 2026-01-30 |
+| 2. Authentication | v1.0 | 2/2 | Complete | 2026-01-31 |
+| 3. Core CV Builder | v1.0 | 3/3 | Complete | 2026-01-31 |
+| 4. Builder Interactions | v1.0 | 2/2 | Complete | 2026-01-31 |
+| 5. Templates & Preview | v1.0 | 3/3 | Complete | 2026-01-31 |
+| 6. Export Pipeline | v1.0 | 0/TBD | Not started | - |
+| 7. AI Bullet Improvement | v1.0 | 0/TBD | Not started | - |
+| 8. AI Analysis & Tailoring | v1.0 | 0/TBD | Not started | - |
+| 9. ATS Optimization | v1.0 | 0/TBD | Not started | - |
+| 10. Multi-CV Management | v1.0 | 0/TBD | Not started | - |
+| 11. Onboarding | v1.0 | 0/TBD | Not started | - |
+| 12. Stripe Infrastructure | v2.0 | 0/TBD | Not started | - |
+| 13. Backend Tier Enforcement | v2.0 | 0/TBD | Not started | - |
+| 14. Frontend Tier UX | v2.0 | 0/TBD | Not started | - |
+| 15. Landing Page | v2.0 | 0/TBD | Not started | - |
+| 16. Pro Templates | v2.0 | 0/TBD | Not started | - |
+| 17. Product Hunt Launch | v2.0 | 0/TBD | Not started | - |
