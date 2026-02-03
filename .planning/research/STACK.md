@@ -1,224 +1,387 @@
-# Technology Stack
+# Technology Stack: v2.0 Monetization & Launch Readiness
 
 **Project:** TheCVbuilder
-**Researched:** 2026-01-29
-**Research Mode:** Ecosystem (stack dimension)
+**Milestone:** v2.0 -- Stripe payments, tier gating, landing page, Product Hunt launch
+**Researched:** 2026-02-02
+**Research Mode:** Ecosystem (stack dimension, additions only)
 **Overall Confidence:** HIGH
 
 ---
 
-## Verdict on Proposed Stack
+## Scope
 
-The proposed stack (Next.js + FastAPI + PostgreSQL + TailwindCSS + ReportLab + python-docx + OpenAI GPT-4o-mini + Railway) is **sound and well-suited** for this project. Every choice has clear rationale and the technologies work well together. However, research uncovered several optimizations and one notable concern (auth library choice) that should be addressed. The recommendations below refine rather than replace the proposed stack.
+This document covers ONLY the stack additions needed for v2.0. The existing stack (Next.js 16, React 19.2, FastAPI 0.128, PostgreSQL 16+, TailwindCSS 4, shadcn/ui, ReportLab, python-docx, OpenAI, Zustand, Railway, PyJWT, pwdlib, Alembic) is already established and not re-evaluated here.
 
----
-
-## Recommended Stack
-
-### Frontend Framework
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| Next.js | 16.x (latest 16.1.2) | Full-stack React framework | HIGH | Stable, Turbopack is now default bundler (faster builds), React Compiler auto-memoizes components, Cache Components for explicit caching. React 19.2 included with View Transitions. The standard choice for production React apps in 2026. |
-| React | 19.2 (via Next.js 16) | UI library | HIGH | Ships with Next.js 16. View Transitions, useEffectEvent, Activity API. |
-| TypeScript | 5.5+ | Type safety | HIGH | Required by Zod v4, well-integrated with Next.js 16. |
-
-### Frontend UI & Styling
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| Tailwind CSS | 4.x (latest 4.1.18) | Utility-first CSS | HIGH | Major rewrite: CSS-first config (no tailwind.config.js), 40-60% faster builds, automatic content detection, OKLCH color palette, native container queries. Browser support: Safari 16.4+, Chrome 111+, Firefox 128+. |
-| shadcn/ui | latest | Component library | HIGH | Not a dependency -- copy-paste components built on Radix UI primitives. Updated for Tailwind v4 and React 19. Uses OKLCH colors, tw-animate-css, data-slot attributes. The most popular React component approach in 2025-2026 alongside MUI. Since components are copied into the project, you own and customize them fully. |
-| tw-animate-css | latest | Animation utilities | HIGH | Replaces deprecated tailwindcss-animate for Tailwind v4. Installed by default with shadcn/ui. |
-
-**NOTE on shadcn/ui risk:** Radix UI (the foundation for shadcn/ui) may see reduced maintenance. React Aria and Base UI are emerging alternatives. Since shadcn/ui components are copy-pasted into your project, this risk is mitigable -- you can gradually swap primitives without rewriting your UI. Monitor this during development.
-
-### Frontend State Management & Forms
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| Zustand | 5.x (latest 5.0.10) | Global state management | HIGH | 14M+ weekly downloads. Lightweight, no providers needed, works with Next.js App Router (use client components). Perfect for multi-step form state, CV data management. Built-in immer middleware for mutable-style updates. |
-| Zundo | latest | Undo/redo middleware for Zustand | HIGH | Purpose-built temporal middleware: undo(), redo(), clear(). Under 700 bytes. Pairs naturally with Zustand + Immer -- each state change produces a clean snapshot stored in history stack. Essential for the CV builder undo/redo requirement. |
-| Immer | latest (via Zustand middleware) | Immutable state updates | HIGH | Built into Zustand as middleware. Write mutable-style updates, get immutable state. Critical for clean undo/redo snapshots with Zundo. |
-| React Hook Form | 7.x (latest 7.71.1) | Form validation & field management | HIGH | 7M+ weekly downloads. Minimal re-renders via uncontrolled components. Pairs with Zod for schema validation. The standard for complex forms in React. Use for individual step forms within the multi-step builder. |
-| Zod | 4.x (latest 4.3.5) | Schema validation | HIGH | Major v4 release: 14x faster string parsing, 57% smaller bundle. New z.xor() for exclusive unions. @zod/mini at 1.9KB gzipped for lighter validation. Share validation schemas between frontend and inform backend Pydantic models. |
-
-**Multi-step form architecture:** Use Zustand for cross-step state persistence, React Hook Form for per-step field validation, and Zod for schema definitions. This is the prevailing pattern in 2025-2026 and matches the project's step-by-step builder requirement.
-
-### Frontend Data Fetching
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| TanStack Query | 5.x (latest 5.90.19) | Server state management | HIGH | Caching, background updates, stale-while-revalidate, optimistic UI, request deduplication. Works with Next.js App Router and Server Components (prefetch on server, hydrate on client). Teams report 40-70% faster initial loads with this hybrid RSC + TanStack Query pattern. |
-
-### Frontend Markdown
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| @uiw/react-md-editor | latest | Markdown editor for bullet points | MEDIUM | Lightweight (~4.6KB gzipped), textarea-based (no heavy editor dependency). Good enough for bullet point editing. Alternative: build a custom editor with react-markdown + textarea for full control. Do NOT use MDXEditor (851KB gzipped, overkill for bullet points). |
-| react-markdown | latest | Markdown rendering in preview | HIGH | Standard React markdown renderer. Use with @tailwindcss/typography for styling. Add rehype-sanitize for XSS protection. |
-
-**NOTE:** For bullet point editing, a simple textarea with markdown preview may suffice and avoid the bundle overhead of a full editor. The project needs markdown for bullet formatting (bold, italic, lists) -- not full document editing. Consider a custom solution first.
-
-### Backend Framework
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| FastAPI | 0.128.x (latest 0.128.0) | Python API backend | HIGH | 94K+ GitHub stars, 202M+ monthly PyPI downloads. Async by default, auto-generated OpenAPI docs, Pydantic v2 integration, dependency injection for auth. Ideal for the AI proxy, PDF/DOCX generation, and ATS scoring endpoints. Python ecosystem gives native access to ReportLab and python-docx. |
-| Uvicorn | latest | ASGI server | HIGH | Standard ASGI server for FastAPI. Production-ready with workers. |
-| Python | 3.12+ | Runtime | HIGH | FastAPI 0.128 requires Python 3.10+. Use 3.12 for best performance (significant speed improvements). Railway supports Python 3.12. |
-
-### Backend Data Validation
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| Pydantic | 2.12.x (latest 2.12.5) | Data validation & serialization | HIGH | Ships with FastAPI. Type-safe request/response models. v2 is mature with major performance improvements. Supports exclude_if, ValidateAs, temporal type handling. |
-
-### Backend ORM & Database
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| SQLModel | 0.0.31 | ORM (SQLAlchemy + Pydantic bridge) | MEDIUM | Created by FastAPI's author. Single model definition serves as both SQLAlchemy model and Pydantic schema -- eliminates duplicate model definitions. Built on SQLAlchemy 2.0 + Pydantic v2. |
-| SQLAlchemy | 2.0.x (latest 2.0.46) | Database toolkit (underlying SQLModel) | HIGH | Industry standard Python ORM. Full async support, Cython-accelerated. SQLModel uses this underneath. |
-| Alembic | 1.18.x (latest 1.18.2) | Database migrations | HIGH | The standard migration tool for SQLAlchemy. Auto-generates migration scripts from model changes. PEP 621 support for pyproject.toml config. SQLAlchemy 2.1 compatible. |
-| PostgreSQL | 16+ | Primary database | HIGH | The standard relational database choice. Excellent JSON support for flexible CV data structures. Railway provisions PostgreSQL instantly. |
-| asyncpg | latest | Async PostgreSQL driver | HIGH | High-performance async PostgreSQL driver for Python. Use with SQLAlchemy async engine. |
-
-**SQLModel vs raw SQLAlchemy:** SQLModel reduces boilerplate significantly in FastAPI projects (one model = DB schema + API schema). The 0.0.x versioning is misleading -- it is production-used and maintained by FastAPI's author. However, for complex queries, you can always drop down to raw SQLAlchemy since SQLModel models ARE SQLAlchemy models. If the team is already experienced with SQLAlchemy, using it directly with separate Pydantic schemas is also valid.
-
-### Backend Authentication
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| PyJWT | latest | JWT encoding/decoding | HIGH | Now officially recommended by FastAPI (replacing python-jose which is abandoned). Lightweight, actively maintained. Install with pyjwt[crypto] if RSA/ECDSA needed. |
-| pwdlib | latest | Password hashing | HIGH | Replaces abandoned passlib. Officially recommended by FastAPI docs. Uses Argon2 by default (recommended by OWASP over bcrypt). Install with pwdlib[argon2]. |
-
-**Auth architecture for this project:** Since the project uses email-only auth (no OAuth in V1), the simplest and most reliable approach is:
-1. FastAPI issues and verifies JWTs directly (no NextAuth/Better Auth needed on frontend)
-2. Store JWT in HTTP-only secure cookies
-3. Next.js middleware checks cookie existence for route protection
-4. FastAPI validates JWT on every API request via dependency injection
-
-This avoids the complexity and ecosystem churn of NextAuth/Auth.js/Better Auth for a simple email+password auth system. NextAuth (now Better Auth) is primarily valuable for OAuth provider management -- unnecessary for V1.
-
-### Backend PDF Generation
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| ReportLab | 4.4.x (latest 4.4.9) | PDF generation | HIGH | Production-stable, actively maintained (monthly releases). Full programmatic control over layout -- essential for pixel-perfect CV templates. Fast (C-accelerated). Supports embedded fonts, tables, precise positioning. Powers Wikipedia's PDF export. |
-
-**ReportLab vs WeasyPrint for CVs:**
-
-This is the most nuanced stack decision. Both are viable, but they suit different approaches:
-
-| Criterion | ReportLab | WeasyPrint |
-|-----------|-----------|------------|
-| Approach | Programmatic (Python DSL) | HTML/CSS to PDF |
-| Learning curve | Steeper | Easier (web skills) |
-| Layout precision | Pixel-perfect | CSS-limited |
-| Performance | Faster (C extension) | Slower |
-| Font embedding | Full control | Full control |
-| Template maintenance | Python code | HTML/CSS templates |
-| ATS compatibility | Full control over structure | May produce complex PDF internals |
-
-**Recommendation: Stick with ReportLab.** For a CV builder with 8+ templates requiring precise, consistent formatting across all templates, programmatic control is more valuable than HTML/CSS convenience. ReportLab gives you exact control over element positioning, font metrics, and PDF structure -- critical for ATS compatibility. The steeper learning curve pays off in template fidelity and maintainability. WeasyPrint would be better if you had 1-2 simple templates and wanted rapid prototyping.
-
-**Alternative consideration:** Some resume builders (like Reactive Resume) use a headless browser (Gotenberg/Chromium) to render HTML to PDF. This approach uses the same HTML for preview and PDF export, eliminating the "preview doesn't match export" problem. However, it adds infrastructure complexity (headless browser service), is slower, and gives less control over PDF internals for ATS optimization. Not recommended for this project.
-
-### Backend DOCX Generation
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| python-docx | 1.2.0 | DOCX generation | HIGH | 1.3M weekly downloads, key ecosystem project. The only serious Python library for creating Word documents. Stable at v1.2.0. No real alternatives exist. |
-
-### Backend AI Integration
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| openai (Python SDK) | latest | OpenAI API client | HIGH | Official Python SDK. Supports Chat Completions API, async via AsyncOpenAI, structured outputs. Updated Jan 27, 2026. |
-
-**AI Model Recommendation:**
-
-The project proposes GPT-4o-mini. Research reveals a better option exists:
-
-| Model | Input $/1M tokens | Output $/1M tokens | Context | Knowledge Cutoff | Best For |
-|-------|-------------------|--------------------|---------|--------------------|----------|
-| GPT-4o-mini | $0.15 | $0.60 | 128K | Oct 2023 | Cheapest per-token |
-| GPT-4.1-nano | $0.10 | $0.40 | 1M | Jun 2024 | Cheapest overall, fastest, classification |
-| GPT-4.1-mini | $0.40 | $1.60 | 1M | Jun 2024 | Best quality for the price, superior instruction following |
-
-**Recommendation: Use GPT-4.1-mini for CV-related tasks.** Despite costing ~2.7x more per token than GPT-4o-mini, it offers substantially better instruction-following (critical for structured CV rewrites), more recent knowledge, and 1M context window. For a CV builder, the quality of AI suggestions directly impacts product value. At typical CV workloads (short prompts, ~500-1000 tokens per call), the absolute cost difference is negligible -- perhaps $5-15/month more at moderate usage.
-
-**Use GPT-4.1-nano** for high-volume, simpler tasks like ATS keyword matching, cliche detection, and basic classification where speed matters more than nuanced writing quality. This creates a two-tier model strategy that optimizes both quality and cost.
-
-**Fallback:** Keep GPT-4o-mini as a fallback option. If GPT-4.1-mini quality proves insufficient for specific tasks, GPT-4o (the full model) can be used selectively.
-
-### Infrastructure & Deployment
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| Railway | -- | Hosting platform | MEDIUM | Provisions PostgreSQL, deploys containers, auto-HTTPS, private networking between services. Usage-based pricing fits the budget. Supports both Next.js and FastAPI deployment. One platform simplifies DevOps. |
-
-**Railway considerations:**
-- Railway charges based on actual usage (RAM/CPU hours + storage). This is cost-effective for early-stage projects with variable traffic.
-- Both Next.js and FastAPI deploy as separate services within the same Railway project, communicating via private networking.
-- PostgreSQL is provisioned instantly with automatic backups.
-- **EU data residency requirement:** Railway supports deploying to EU regions (eu-west). This satisfies the GDPR data residency constraint. Verify this during setup -- you may need separate Railway projects for EU and US deployments.
-- **Alternative to consider:** Vercel for Next.js frontend + Railway for FastAPI + PostgreSQL. Vercel optimizes Next.js hosting (edge functions, ISR, etc.) better than Railway. However, this adds deployment complexity. For V1, all-Railway is simpler and sufficient.
-
-### Development Tooling
-
-| Technology | Version | Purpose | Confidence | Why |
-|------------|---------|---------|------------|-----|
-| uv | latest | Python package manager | MEDIUM | FastAPI team now recommends uv for managing FastAPI projects. Faster than pip, better dependency resolution. Modern replacement for pip + venv. |
-| pnpm | latest | Node.js package manager | MEDIUM | Faster and more disk-efficient than npm. Well-supported by Next.js and Railway. |
-| Docker | -- | Containerization (optional) | MEDIUM | Useful for local development parity and Railway deployment. Not strictly required since Railway can build from source. |
+**New capabilities required:**
+1. Stripe Checkout + subscription management
+2. Free vs Pro tier gating (backend + frontend)
+3. ATS-focused landing page with animations
+4. Product Hunt launch readiness (SEO, OG images, analytics)
 
 ---
 
-## Supporting Libraries Summary
+## 1. Stripe Payments (Backend)
 
-### Frontend (npm)
+### stripe (Python SDK)
 
-```bash
-# Core
-pnpm add next@latest react@latest react-dom@latest
+| Technology | Version | Purpose | Confidence |
+|------------|---------|---------|------------|
+| stripe | >=14.3.0 | Stripe API client for Python | HIGH |
 
-# UI & Styling
-pnpm add tailwindcss@latest @tailwindcss/postcss@latest
-# shadcn/ui: npx shadcn@latest init (installs components on demand)
+**Why:** The official Stripe Python SDK. v14.3.0 is the current stable release (Jan 28, 2026). Supports the latest Stripe API version `2026-01-28.clover`. Provides `stripe.checkout.Session.create()` for Checkout, `stripe.Webhook.construct_event()` for webhook signature verification, and `stripe.billing_portal.Session.create()` for the customer portal. Has native async support via `httpx` when installed with `pip install stripe[async]`.
 
-# State Management
-pnpm add zustand zundo immer
+**Integration with existing stack:** Add to `pyproject.toml` dependencies. Configuration goes in `app/core/config.py` as new `Settings` fields: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_MONTHLY`, `STRIPE_PRICE_ID_YEARLY`. Webhook endpoint uses raw `request.body()` (not parsed JSON) for signature verification -- this is a critical detail that FastAPI handles cleanly via `Request` object.
 
-# Forms & Validation
-pnpm add react-hook-form zod @hookform/resolvers
+**What it replaces:** Nothing. New capability.
 
-# Data Fetching
-pnpm add @tanstack/react-query
-
-# Markdown
-pnpm add react-markdown rehype-sanitize
-
-# Dev dependencies
-pnpm add -D typescript @types/react @types/node tw-animate-css
+**Installation:**
+```toml
+# pyproject.toml
+"stripe>=14.3.0",
 ```
 
-### Backend (Python)
+### Architecture: Stripe Checkout + Customer Portal (not custom payment forms)
+
+**Recommendation: Use Stripe-hosted Checkout + Stripe Customer Portal. Do NOT build custom payment forms.**
+
+Rationale:
+- **Stripe Checkout** is a Stripe-hosted payment page. You redirect users there; Stripe handles card input, validation, SCA/3DS, and PCI compliance. You never touch card data. This eliminates PCI compliance scope entirely.
+- **Stripe Customer Portal** is a Stripe-hosted page where users manage their subscription (upgrade, downgrade, cancel, update payment method). You create a portal session via API and redirect. Zero custom UI needed for subscription management.
+- For a two-plan product ($9/mo, $69/yr), building custom payment forms or subscription management UI is pure overhead. Stripe Checkout + Customer Portal handles this end-to-end.
+
+**The flow:**
+1. User clicks "Upgrade to Pro" on your site
+2. Backend creates a Stripe Checkout Session with the appropriate Price ID
+3. Frontend redirects to Stripe's hosted checkout page
+4. User pays on Stripe's page
+5. Stripe sends `checkout.session.completed` webhook to your backend
+6. Backend updates user's `subscription_tier` to "pro" in PostgreSQL
+7. For subscription management: backend creates a Customer Portal session, frontend redirects there
+
+**Webhook events to handle:**
+- `checkout.session.completed` -- Initial payment succeeded
+- `customer.subscription.updated` -- Plan change, renewal
+- `customer.subscription.deleted` -- Cancellation effective
+- `invoice.payment_failed` -- Payment retry failed
+
+---
+
+## 2. Stripe Integration (Frontend)
+
+### @stripe/stripe-js
+
+| Technology | Version | Purpose | Confidence |
+|------------|---------|---------|------------|
+| @stripe/stripe-js | >=8.6.0 | Stripe.js loader for frontend | HIGH |
+
+**Why:** The official package for loading Stripe.js in JavaScript/TypeScript projects. v8.6.1 is current (Jan 2026). Provides `loadStripe()` which loads the Stripe.js library from Stripe's CDN (required for PCI compliance -- you cannot bundle or self-host Stripe.js). Includes TypeScript type definitions for the Stripe API.
+
+**How it is used in this project:** Minimally. Since we use Stripe-hosted Checkout (redirect flow), the frontend only needs `loadStripe()` to get a Stripe instance for calling `stripe.redirectToCheckout({ sessionId })`. Alternatively, the backend can return the Checkout Session URL directly and the frontend does a simple `window.location.href = url` redirect -- in which case `@stripe/stripe-js` is not even strictly required. However, installing it provides TypeScript types and future flexibility (e.g., if we ever add Stripe Elements).
+
+**Recommendation:** Install it but use the redirect approach. Load Stripe lazily using `import { loadStripe } from '@stripe/stripe-js/pure'` (the `/pure` import avoids loading Stripe.js as a side effect on every page).
+
+**What NOT to install:**
+- `@stripe/react-stripe-js` -- React components for Stripe Elements (custom payment forms). NOT needed since we use Stripe-hosted Checkout. Adding this would suggest building custom forms, which is wrong for our use case.
+- `stripe` (Node.js server SDK) -- We handle all Stripe API calls in the FastAPI backend, not in Next.js Server Actions or API routes. The backend already has the Python SDK. Adding a Node.js Stripe SDK would create two payment backends, which is an anti-pattern.
+
+**Installation:**
+```bash
+npm install @stripe/stripe-js
+```
+
+**Environment variable (frontend):**
+```
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
+```
+
+---
+
+## 3. Tier Gating (Backend)
+
+### No new libraries required -- use FastAPI's dependency injection
+
+**Recommendation:** Build tier gating as FastAPI `Depends()` functions. No third-party library needed.
+
+**Pattern:**
+```python
+# app/api/deps.py -- extend existing file
+
+def get_current_user_with_tier(
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> User:
+    """Returns user with subscription info loaded."""
+    # User model already has tier info after DB schema update
+    return user
+
+def require_pro(
+    user: User = Depends(get_current_user_with_tier),
+) -> User:
+    """Dependency that rejects free-tier users."""
+    if user.subscription_tier != "pro":
+        raise HTTPException(
+            status_code=403,
+            detail="Pro subscription required",
+            headers={"X-Upgrade-Required": "true"},
+        )
+    return user
+```
+
+**How this integrates with existing code:**
+- The existing `get_current_user` dependency in `app/api/deps.py` already extracts the user from JWT. Tier checking layers on top via dependency chaining.
+- Pro-only endpoints use `user: User = Depends(require_pro)` instead of `user: User = Depends(get_current_user)`.
+- Free-tier limit checks (e.g., max 1 CV for free users) use a similar pattern: a dependency that counts the user's CVs and raises 403 if limit exceeded.
+
+**Database changes needed:**
+- Add `subscription_tier: str` (default "free"), `stripe_customer_id: str | None`, `stripe_subscription_id: str | None`, and `subscription_expires_at: datetime | None` columns to the `users` table via Alembic migration.
+- The `subscription_tier` field is the source of truth for gating. Updated by webhook handlers, not by frontend.
+
+### Frontend tier gating: custom hook + existing auth context
+
+No new library needed. Extend the existing `AuthProvider` / auth context to include `subscription_tier` from the `/api/auth/me` endpoint response. Create a `useSubscription()` hook that reads tier state and provides:
+- `tier: "free" | "pro"`
+- `isPro: boolean`
+- `limits: { maxCVs: number, ... }`
+- `showUpgradePrompt(feature: string): void`
+
+Upgrade prompts are UI components (shadcn/ui Dialog or Sheet) that appear when free users try Pro features. These use the existing component library -- no animation or modal library needed beyond what is already installed.
+
+---
+
+## 4. Landing Page
+
+### motion (Animation)
+
+| Technology | Version | Purpose | Confidence |
+|------------|---------|---------|------------|
+| motion | >=12.26.0 | Landing page animations | HIGH |
+
+**Why:** Motion (formerly Framer Motion) is the dominant React animation library with 12M+ monthly npm downloads and 30.6K GitHub stars. It provides declarative, component-based animations ideal for landing pages: scroll-triggered reveals, hover effects, staggered entry animations. Pairs naturally with TailwindCSS and shadcn/ui. The `motion` package is the current name after the rebrand from `framer-motion`; same library, same API, same maintainer.
+
+**Why not alternatives:**
+- `tw-animate-css` (already installed) -- Good for simple CSS animations but cannot do scroll-triggered, spring physics, or orchestrated sequences needed for a compelling landing page.
+- GSAP -- Now free for commercial/SaaS use (since May 2025 after Webflow acquisition), but it uses an imperative API that does not fit React's declarative model. Motion's `<motion.div>` components integrate naturally with JSX. GSAP would require refs + useEffect for every animation, which is more code and harder to maintain in a React codebase.
+- CSS-only animations -- Possible but tedious for scroll-triggered effects and staggered reveals. Motion provides these with 2-3 lines of declarative JSX.
+
+**Bundle impact:** The `motion/react` import is tree-shakable. A typical landing page import (motion components + scroll triggers) adds approximately 17KB gzipped. Acceptable for a landing page that is not on the critical path of the app.
+
+**Usage scope:** Landing page ONLY. Do not introduce motion into the builder UI -- the existing tw-animate-css and CSS transitions are sufficient there. Keep the animation library contained to marketing pages.
+
+**Installation:**
+```bash
+npm install motion
+```
+
+**Import pattern (use the new package name):**
+```tsx
+import { motion, useInView } from "motion/react"
+```
+
+### Additional shadcn/ui components
+
+The landing page will need several shadcn/ui components not yet installed. These are not npm dependencies -- they are copied into the project via the CLI:
 
 ```bash
-# Using uv (recommended) or pip
-uv add fastapi uvicorn[standard] sqlmodel alembic asyncpg
-uv add pydantic pydantic-settings
-uv add pyjwt[crypto] pwdlib[argon2]
-uv add reportlab python-docx
-uv add openai
-uv add python-multipart  # for form data
-uv add httpx  # for async HTTP requests
-
-# Dev dependencies
-uv add --dev pytest pytest-asyncio ruff mypy
+npx shadcn@latest add badge
+npx shadcn@latest add separator
+npx shadcn@latest add tabs        # for monthly/yearly pricing toggle
+npx shadcn@latest add dialog      # for upgrade prompts
+npx shadcn@latest add accordion   # for FAQ section
+npx shadcn@latest add sheet       # for mobile navigation
+npx shadcn@latest add switch      # for pricing period toggle
 ```
+
+These use the existing Radix UI primitives and TailwindCSS setup. Zero new dependencies added to `package.json`.
+
+### Static CV hero mockup
+
+**No new library needed.** The landing page hero section should show a polished CV rendered using the existing template system's HTML/CSS output (the `CVRenderer` component already exists). Render a sample CV with dummy data, capture it as a static image (PNG/WebP) during build, or render it inline as a styled HTML component. Using the existing `CVRenderer` with sample data is the simplest approach and guarantees the hero mockup always matches the actual product output.
+
+For the static image approach, the project already has `sharp` installed (Next.js image optimization). Use it to optimize the hero image at build time.
+
+---
+
+## 5. SEO & Open Graph Images
+
+### Next.js built-in Metadata API (no new library)
+
+| Technology | Version | Purpose | Confidence |
+|------------|---------|---------|------------|
+| Next.js Metadata API | built-in (16.x) | SEO meta tags, OG tags | HIGH |
+
+**Why:** Next.js 16 has a mature, built-in Metadata API. Export a `metadata` object or `generateMetadata` function from any `layout.tsx` or `page.tsx`. Handles `<title>`, `<meta>`, Open Graph tags, Twitter Cards, canonical URLs, and structured data. No third-party SEO library needed.
+
+**What to implement:**
+- Root `layout.tsx`: Base metadata with `metadataBase`, default OG image, site name, Twitter handle
+- Landing page `page.tsx`: Specific title, description, OG tags optimized for Product Hunt sharing
+- `robots.ts`: Sitemap reference, crawl rules (allow landing page, block builder/dashboard)
+- `sitemap.ts`: Built-in Next.js sitemap generation for public pages only
+
+**OG Image generation:**
+
+| Technology | Version | Purpose | Confidence |
+|------------|---------|---------|------------|
+| next/og (ImageResponse) | built-in (16.x) | Dynamic OG image generation | HIGH |
+
+Next.js includes `ImageResponse` from `next/og` (internally uses `@vercel/og` + Satori). Create an `opengraph-image.tsx` file in the app directory or an API route that generates OG images dynamically using JSX. Renders to PNG without a browser. Supports custom fonts, flexbox layout, and images.
+
+**Recommendation:** Create a static OG image for the landing page (designed in Figma, exported as 1200x630 PNG) rather than generating dynamically. The landing page content is static, so dynamic generation adds complexity without benefit. Save dynamic OG generation for potential future use (e.g., shared CV preview links).
+
+**What NOT to install:**
+- `next-seo` -- Redundant. The built-in Metadata API covers everything `next-seo` does. Adding it alongside the built-in API creates confusion about which system controls what.
+- `next-sitemap` -- Overkill for a site with 3-5 public pages. The built-in `sitemap.ts` convention handles this with zero dependencies.
+
+---
+
+## 6. Analytics
+
+### @next/third-parties (Google Analytics)
+
+| Technology | Version | Purpose | Confidence |
+|------------|---------|---------|------------|
+| @next/third-parties | >=16.1.0 | Google Analytics 4 integration | HIGH |
+
+**Why:** The official Next.js package for optimized third-party script loading. The `GoogleAnalytics` component loads GA4 after hydration (no render blocking), auto-tracks pageviews on client-side navigation, and provides `sendGAEvent()` for custom events. v16.1.2 is current. Endorsed by the Chrome team as reducing TBT (Total Blocking Time) versus manually loading analytics scripts.
+
+**Why GA4 over alternatives for launch:**
+- **PostHog** (1M free events/mo, product analytics, session replay) -- Excellent tool, but overkill for launch. Adds significant bundle weight and setup complexity. Consider post-launch when user behavior analysis becomes valuable.
+- **Plausible** ($9/mo, privacy-focused) -- Clean and simple but costs money and provides no conversion funnel tracking needed for measuring PH launch success.
+- **GA4** (free, unlimited) -- Free, provides conversion tracking (Stripe purchase events), traffic source attribution (critical for measuring PH launch impact), and real-time dashboard for launch day monitoring. The right tool for launch-phase analytics.
+
+**Post-launch recommendation:** Add PostHog after launch for product analytics (feature usage, funnels, retention). GA4 handles traffic/acquisition analytics; PostHog handles product behavior analytics. They complement, not compete.
+
+**Installation:**
+```bash
+npm install @next/third-parties
+```
+
+**Usage:**
+```tsx
+// app/layout.tsx
+import { GoogleAnalytics } from "@next/third-parties/google"
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+      <GoogleAnalytics gaId="G-XXXXXXXXXX" />
+    </html>
+  )
+}
+```
+
+**Events to track for launch:**
+- `sign_up` -- New user registration
+- `begin_checkout` -- User clicks upgrade button
+- `purchase` -- Successful Stripe payment (fire from success page + confirm via webhook)
+- `landing_cta_click` -- CTA button clicks on landing page
+- `template_preview` -- Template browsed (engagement metric)
+
+---
+
+## 7. Performance Optimization (Product Hunt Readiness)
+
+### sharp (already installed)
+
+`sharp` is already in `package.json` as a transitive dependency of Next.js 16. It is used for image optimization in production (standalone mode). No additional installation needed, but verify it works on Railway's Linux environment.
+
+**For PH readiness:** Ensure all landing page images are served via `next/image` with `sharp` optimization. This provides automatic WebP/AVIF conversion, responsive sizing, and lazy loading -- all critical for Lighthouse performance scores.
+
+### No new performance libraries needed
+
+The existing stack handles performance well:
+- **Next.js 16 with Turbopack** -- Fast builds, automatic code splitting, Server Components for zero-JS landing page sections
+- **TailwindCSS 4** -- Generates only used CSS, tiny output
+- **React 19.2 + React Compiler** -- Automatic memoization, reduced re-renders
+- **`output: "standalone"`** in next.config.ts -- Minimal production bundle for Railway
+
+**Performance checklist for PH launch (no new deps):**
+- Lighthouse score >= 90 on landing page
+- Largest Contentful Paint < 2.5s
+- Cumulative Layout Shift < 0.1
+- Server Components for landing page static sections (zero client JS)
+- Dynamic imports for heavy components (builder, template renderer)
+- `loading.tsx` skeletons for route transitions
+
+---
+
+## Complete Installation Summary
+
+### Frontend (npm) -- New packages only
+
+```bash
+# Payments
+npm install @stripe/stripe-js
+
+# Landing page animations
+npm install motion
+
+# Analytics
+npm install @next/third-parties
+
+# shadcn/ui components (copied, not installed)
+npx shadcn@latest add badge separator tabs dialog accordion sheet switch
+```
+
+**Total new npm dependencies: 3** (`@stripe/stripe-js`, `motion`, `@next/third-parties`)
+
+### Backend (Python) -- New packages only
+
+```toml
+# Add to pyproject.toml dependencies
+"stripe>=14.3.0",
+```
+
+**Total new Python dependencies: 1** (`stripe`)
+
+### Environment Variables -- New
+
+```bash
+# Backend (.env)
+STRIPE_SECRET_KEY=sk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_PRICE_ID_MONTHLY=price_...
+STRIPE_PRICE_ID_YEARLY=price_...
+
+# Frontend (.env.local)
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
+NEXT_PUBLIC_GA_MEASUREMENT_ID=G-...
+```
+
+---
+
+## Database Schema Additions
+
+**New columns on `users` table (Alembic migration):**
+
+```python
+# New fields on User model
+subscription_tier: str = Field(default="free", max_length=20)      # "free" | "pro"
+stripe_customer_id: str | None = Field(default=None, max_length=255)
+stripe_subscription_id: str | None = Field(default=None, max_length=255)
+subscription_status: str = Field(default="none", max_length=20)     # "none" | "active" | "past_due" | "canceled"
+subscription_expires_at: datetime | None = Field(default=None)
+```
+
+**No new tables needed.** Stripe is the source of truth for billing data. We store only enough locally to gate features (tier, status, expiry). Full billing history, invoices, and payment methods live in Stripe and are accessed via the Customer Portal.
+
+---
+
+## What NOT to Add (and Why)
+
+| Technology | Why NOT |
+|------------|---------|
+| `@stripe/react-stripe-js` | React bindings for Stripe Elements (custom payment forms). We use Stripe-hosted Checkout, so custom forms are unnecessary. Adding this signals the wrong architecture. |
+| `stripe` (Node.js SDK) | All payment logic lives in the FastAPI backend. Adding a second Stripe SDK in Node.js would split payment handling across two services -- a maintenance and security hazard. |
+| `next-seo` | Redundant with Next.js 16's built-in Metadata API. Creates dual ownership of meta tags. |
+| `next-sitemap` | Overkill for 3-5 public pages. Built-in `sitemap.ts` is sufficient. |
+| `@vercel/og` | Already included in Next.js 16 as `next/og`. Installing separately would add a duplicate dependency. |
+| PostHog (at launch) | Valuable tool but adds setup complexity pre-launch. Install after launch when product analytics matters. GA4 covers launch-day needs. |
+| Paddle / LemonSqueezy | Alternative payment providers. Stripe is the standard for SaaS, has better documentation, wider integration support, and the project is already committed to it via the milestone spec. |
+| Custom subscription billing logic | Do not build custom invoice management, proration calculation, or retry logic. Stripe handles all of this. Your backend only needs to react to webhook events and update the local tier field. |
+| Framer Motion (legacy name) | The `framer-motion` package still works but is the old name. Use `motion` (the rebranded package) with imports from `motion/react`. Same library, same API, current name. |
+| GSAP | Now free for SaaS (since May 2025 Webflow acquisition), but imperative API does not fit React's declarative model. Every animation requires refs + useEffect vs Motion's declarative `<motion.div>`. More code, harder to maintain in React. Reserve GSAP for non-React or cinematic-grade projects. |
+| Stripe Pricing Table embed | Stripe offers a no-code embeddable pricing table (`<stripe-pricing-table>` web component). While tempting, it provides less design control than building pricing cards with shadcn/ui + TailwindCSS. Since the landing page needs a specific design language matching the rest of the site, custom pricing UI with Stripe Checkout redirect is the better approach. The Stripe Pricing Table also cannot show feature comparison details in the way a custom component can. |
 
 ---
 
@@ -226,138 +389,135 @@ uv add --dev pytest pytest-asyncio ruff mypy
 
 | Category | Recommended | Alternative | Why Not |
 |----------|-------------|-------------|---------|
-| Frontend framework | Next.js 16 | Remix, SvelteKit | Next.js has the largest ecosystem, best hosting options, and React dominates the job market. Remix is good but smaller community. SvelteKit would require learning Svelte. |
-| Styling | Tailwind CSS 4 | Styled Components, CSS Modules | Tailwind v4 is faster, co-locates styles with markup, excellent DX with shadcn/ui. Styled Components adds runtime overhead. CSS Modules work but are more verbose. |
-| Component library | shadcn/ui (Radix) | MUI, Ant Design, Chakra | shadcn/ui gives ownership of components (copy-paste, not dependency). MUI is opinionated and heavy. Ant Design is enterprise-focused. Chakra is similar philosophy but less popular in 2026. |
-| State management | Zustand | Redux Toolkit, Jotai, XState | Zustand is simpler than Redux (no reducers/actions boilerplate), lighter than RTK, has better undo/redo support via Zundo. Jotai is atomic (better for independent pieces of state). XState is for complex state machines (overkill here). |
-| Forms | React Hook Form | Formik, TanStack Form | RHF has minimal re-renders, largest ecosystem. Formik is legacy. TanStack Form is newer and promising but smaller community. |
-| Backend framework | FastAPI | Django, Flask, Express.js | FastAPI is async-first, has auto-docs, Pydantic integration. Django is heavier (brings ORM, admin, template engine -- mostly unused here). Flask lacks async and modern features. Express.js would mean all-JavaScript but loses Python PDF/DOCX ecosystem. |
-| ORM | SQLModel | SQLAlchemy direct, Prisma (Python), Tortoise | SQLModel eliminates Pydantic/SQLAlchemy model duplication. Pure SQLAlchemy is more verbose but more mature. Prisma for Python is experimental. Tortoise is less popular. |
-| PDF generation | ReportLab | WeasyPrint, FPDF2, Playwright | ReportLab gives pixel-perfect control for CV templates. WeasyPrint is easier but less precise. FPDF2 is simpler but less capable. Playwright (headless browser) adds infrastructure overhead. |
-| DOCX generation | python-docx | docxtpl, docx-template | python-docx is the standard. docxtpl wraps python-docx with Jinja2 templating -- useful for simple templates but less control. Since we need programmatic DOCX generation matching our PDF templates, python-docx's lower-level API is preferred. |
-| AI model | GPT-4.1-mini | GPT-4o-mini, GPT-4.1-nano, Claude | GPT-4.1-mini offers the best quality-to-price ratio for CV writing tasks. GPT-4o-mini is cheaper but worse instruction-following. GPT-4.1-nano is cheapest but for simpler tasks. Claude Sonnet could be an alternative but adds vendor complexity. |
-| Auth (frontend) | Custom JWT (FastAPI-issued) | NextAuth/Better Auth, Clerk, Auth0 | Email-only auth in V1 doesn't need OAuth middleware. NextAuth/Auth.js has been absorbed by Better Auth (ecosystem churn risk). Clerk/Auth0 add cost and vendor lock-in. Custom JWT is simplest for email+password. |
-| Auth (password) | pwdlib + Argon2 | passlib + bcrypt | passlib is abandoned, breaks on Python 3.13+. pwdlib is the official FastAPI replacement. Argon2 is OWASP-recommended over bcrypt. |
-| JWT library | PyJWT | python-jose, authlib | python-jose is abandoned. PyJWT is now officially recommended by FastAPI. authlib is more feature-rich but heavier (needed for JWE, not needed here). |
-| Hosting | Railway | Vercel + Railway, Fly.io, Render | All-Railway simplifies deployment for V1. Vercel would optimize Next.js but splits infrastructure. Fly.io is similar to Railway but less polished DX. Render is comparable but Railway has better template marketplace and DX. |
+| Payment flow | Stripe Checkout (hosted) | Stripe Elements (embedded) | Checkout is hosted by Stripe -- zero PCI scope, handles SCA/3DS, mobile-optimized. Elements gives more design control but requires PCI SAQ-A compliance and more frontend code. For a two-plan product, Checkout is strictly better. |
+| Subscription management | Stripe Customer Portal | Custom management UI | Portal is free, hosted, handles all edge cases (payment method update, proration, cancellation reasons, retention coupons). Building custom management UI is weeks of work with no user benefit. |
+| Animation | Motion 12.x | CSS animations / GSAP | Motion provides the right balance: declarative React API, scroll triggers, spring physics, 17KB. CSS is too limited for orchestrated animations. GSAP is imperative and requires more boilerplate in React. |
+| Analytics | GA4 via @next/third-parties | PostHog / Plausible / Mixpanel | GA4 is free, provides traffic attribution (critical for PH launch measurement), and @next/third-parties optimizes loading. PostHog is better for product analytics but adds pre-launch complexity. Plausible costs $9/mo with no conversion tracking. |
+| OG images | Static PNG (designed) | Dynamic via next/og | Landing page content is static. A well-designed static OG image (1200x630) outperforms auto-generated images in visual quality. Dynamic OG is better for user-specific content (future feature). |
+| SEO | Built-in Metadata API | next-seo | Next.js 16 Metadata API is mature and covers all SEO needs. next-seo predates the built-in API and is now redundant. |
+| Tier gating (backend) | FastAPI Depends() | Middleware / decorator pattern | FastAPI's dependency injection is the idiomatic pattern. It composes naturally with existing `get_current_user`, is testable (override dependencies in tests), and is explicit per-endpoint. Global middleware would gate too broadly. |
 
 ---
 
-## What NOT to Use
+## Integration Points with Existing Stack
 
-| Technology | Why Not |
-|------------|---------|
-| passlib | Abandoned. Breaks on Python 3.13+. Use pwdlib instead. |
-| python-jose | Abandoned (last real release 3+ years ago). Use PyJWT instead. |
-| NextAuth.js / Auth.js | Main maintainer quit Jan 2025. Project absorbed by Better Auth Sep 2025. v5 never left beta. For email-only auth, custom JWT is simpler and avoids this ecosystem risk. |
-| tailwindcss-animate | Deprecated for Tailwind v4. Use tw-animate-css instead. |
-| Formik | Legacy React form library. React Hook Form is the modern standard. |
-| Redux | Unnecessary complexity for this project's state needs. Zustand is simpler and sufficient. |
-| WYSIWYG editors (Draft.js, Slate, TipTap) | Overkill for bullet point markdown editing. Use a lightweight markdown editor or plain textarea + preview. |
-| MDXEditor | 851KB gzipped. Overkill for CV bullet editing. |
-| Prisma (for Python) | Experimental, not production-ready in Python. Use SQLModel or SQLAlchemy. |
-| MongoDB | Relational data (users, CVs, sections, templates) fits PostgreSQL naturally. MongoDB's flexibility is not needed and would complicate queries. |
-| Browserless/Gotenberg | Headless browser PDF generation adds infrastructure complexity. ReportLab is faster and gives more control. |
+### Backend integration map
+
+| Existing File | What Changes | Why |
+|---------------|-------------|-----|
+| `app/core/config.py` | Add Stripe env vars (secret key, webhook secret, price IDs) | Stripe configuration follows existing pydantic-settings pattern |
+| `app/models/user.py` | Add subscription fields (tier, stripe_customer_id, stripe_subscription_id, status, expires_at) | Tier gating reads from User model |
+| `app/api/deps.py` | Add `require_pro` dependency function | Layers on existing `get_current_user` |
+| `app/main.py` | Register new `stripe_router` | Same pattern as existing routers |
+| New: `app/api/stripe.py` | Checkout session creation, webhook handler, portal session creation | New router for all Stripe endpoints |
+| New: `app/services/stripe_service.py` | Stripe API calls, webhook event processing | Service layer keeps router thin |
+
+### Frontend integration map
+
+| Existing File | What Changes | Why |
+|---------------|-------------|-----|
+| `src/app/layout.tsx` | Add `<GoogleAnalytics>` component, expand metadata | Analytics + SEO for all pages |
+| `src/lib/auth.tsx` (AuthProvider) | Include `subscription_tier` from /api/auth/me response | Tier state available app-wide |
+| New: `src/app/(marketing)/page.tsx` | Landing page with route group | Separates marketing from app routes |
+| New: `src/app/(marketing)/layout.tsx` | Marketing layout (no auth required) | Different layout from authenticated app |
+| New: `src/hooks/useSubscription.ts` | Tier checking hook: isPro, limits, showUpgradePrompt | Reusable across all gated features |
+| New: `src/components/upgrade-prompt.tsx` | Modal/dialog for upgrade prompts | Shown when free users hit Pro features |
+| New: `src/app/api/og/route.tsx` or `src/app/opengraph-image.tsx` | OG image (static or generated) | Product Hunt sharing previews |
+
+### Route structure recommendation
+
+```
+src/app/
+  (marketing)/          # Route group -- no auth, public
+    layout.tsx           # Marketing layout (header with CTA, footer)
+    page.tsx             # Landing page
+    pricing/page.tsx     # Optional dedicated pricing page
+  (app)/                 # Route group -- requires auth
+    layout.tsx           # App layout (sidebar, auth guard)
+    dashboard/page.tsx   # Existing dashboard
+    builder/[cvId]/...   # Existing builder
+    settings/page.tsx    # New: account + subscription management
+  login/page.tsx         # Existing
+  register/page.tsx      # Existing
+  checkout/
+    success/page.tsx     # Post-checkout success page
+    cancel/page.tsx      # Checkout canceled page
+  robots.ts              # Crawl rules
+  sitemap.ts             # Public page sitemap
+  opengraph-image.png    # Default OG image (static file)
+```
 
 ---
 
-## Key Version Pinning Strategy
+## Version Pinning (New Dependencies Only)
 
-Pin major versions, allow minor/patch updates:
+### Frontend (package.json additions)
 
-**Frontend (package.json):**
 ```json
 {
-  "next": "^16.1.0",
-  "react": "^19.0.0",
-  "tailwindcss": "^4.1.0",
-  "zustand": "^5.0.0",
-  "react-hook-form": "^7.71.0",
-  "zod": "^4.3.0",
-  "@tanstack/react-query": "^5.90.0"
+  "@stripe/stripe-js": "^8.6.0",
+  "motion": "^12.26.0",
+  "@next/third-parties": "^16.1.0"
 }
 ```
 
-**Backend (pyproject.toml):**
+### Backend (pyproject.toml addition)
+
 ```toml
-[project]
-dependencies = [
-    "fastapi>=0.128.0,<1.0",
-    "uvicorn[standard]>=0.27.0",
-    "sqlmodel>=0.0.31",
-    "sqlalchemy>=2.0.46",
-    "alembic>=1.18.0",
-    "asyncpg>=0.30.0",
-    "pydantic>=2.12.0",
-    "pydantic-settings>=2.0.0",
-    "pyjwt[crypto]>=2.9.0",
-    "pwdlib[argon2]>=0.2.0",
-    "reportlab>=4.4.0",
-    "python-docx>=1.2.0",
-    "openai>=1.60.0",
-    "python-multipart>=0.0.9",
-    "httpx>=0.28.0",
-]
+"stripe>=14.3.0",
 ```
 
 ---
 
-## Architecture Implications
+## Confidence Assessment
 
-The stack naturally divides into two services:
-
-1. **Next.js Frontend Service** -- Handles all client rendering, route management, static assets, and Server Components. Calls FastAPI backend for all data operations and AI features.
-
-2. **FastAPI Backend Service** -- Handles auth, CV CRUD, AI proxy, PDF generation, DOCX generation, ATS scoring. Connects to PostgreSQL.
-
-These communicate via REST API over Railway's private networking (low latency, no public internet traversal).
+| Area | Confidence | Reason |
+|------|------------|--------|
+| Stripe Python SDK (v14.3.0) | HIGH | Verified via PyPI. Latest stable release Jan 28, 2026. |
+| Stripe Checkout flow | HIGH | Official Stripe documentation. Standard SaaS pattern. |
+| Stripe Customer Portal | HIGH | Official Stripe documentation. Production-proven. |
+| @stripe/stripe-js (v8.6.1) | HIGH | Verified via npm. Current release. |
+| Motion (v12.26.0) | HIGH | Verified via npm. 12M+ monthly downloads. Same library as framer-motion. |
+| @next/third-parties (v16.1.x) | HIGH | Official Next.js package. Version tracks Next.js. |
+| Next.js Metadata API | HIGH | Built-in to Next.js 16. Official documentation. |
+| next/og (ImageResponse) | HIGH | Built-in to Next.js 16. Uses @vercel/og internally. |
+| FastAPI Depends() for gating | HIGH | Core FastAPI pattern. Documented, tested, idiomatic. |
+| GA4 for launch analytics | MEDIUM | Recommended for launch phase. Post-launch, supplement with product analytics (PostHog). |
+| Static OG image over dynamic | MEDIUM | Judgment call. Static is simpler and higher quality for fixed content. Dynamic becomes valuable when content varies. |
 
 ---
 
 ## Sources
 
 ### Official Documentation (HIGH confidence)
-- [Next.js 16 Blog Post](https://nextjs.org/blog/next-16) -- Next.js 16 features, Oct 2025
-- [Next.js 16.1 Blog Post](https://nextjs.org/blog/next-16-1) -- Next.js 16.1 features
-- [Tailwind CSS v4.0 Blog Post](https://tailwindcss.com/blog/tailwindcss-v4) -- Tailwind v4 release, Jan 2025
-- [shadcn/ui Tailwind v4 Guide](https://ui.shadcn.com/docs/tailwind-v4) -- shadcn/ui + TW4 changes
-- [FastAPI Release Notes](https://fastapi.tiangolo.com/release-notes/) -- FastAPI version history
-- [FastAPI OAuth2 JWT Tutorial](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/) -- Official auth guide (now uses PyJWT + pwdlib)
-- [SQLModel Documentation](https://sqlmodel.tiangolo.com/) -- SQLModel official docs
-- [Alembic Documentation](https://alembic.sqlalchemy.org/en/latest/) -- Alembic v1.18 docs
-- [Zod v4 Release Notes](https://zod.dev/v4) -- Zod v4 features
-- [OpenAI Models](https://platform.openai.com/docs/models/) -- GPT-4.1-mini, GPT-4.1-nano specs
-- [OpenAI Pricing](https://openai.com/api/pricing/) -- Current model pricing
-- [Railway FastAPI Guide](https://docs.railway.com/guides/fastapi) -- FastAPI deployment on Railway
+- [Stripe Python SDK on PyPI](https://pypi.org/project/stripe/) -- v14.3.0, Jan 28, 2026
+- [Stripe Checkout Quickstart (Next.js)](https://docs.stripe.com/checkout/quickstart?client=next) -- Official integration guide
+- [Stripe Customer Portal](https://docs.stripe.com/customer-management) -- Self-service subscription management
+- [Stripe Customer Portal Integration](https://docs.stripe.com/customer-management/integrate-customer-portal) -- API integration guide
+- [Stripe Webhook Signatures](https://docs.stripe.com/webhooks/signature) -- Signature verification
+- [Stripe Webhooks](https://docs.stripe.com/webhooks) -- Webhook handling best practices
+- [@stripe/stripe-js on npm](https://www.npmjs.com/package/@stripe/stripe-js) -- v8.6.1
+- [Motion (npm)](https://www.npmjs.com/package/motion) -- v12.26.2
+- [Motion docs](https://motion.dev/) -- Official documentation
+- [Motion upgrade guide](https://motion.dev/docs/react-upgrade-guide) -- framer-motion to motion migration
+- [@next/third-parties (npm)](https://www.npmjs.com/package/@next/third-parties) -- v16.1.2
+- [Next.js Third Party Libraries Guide](https://nextjs.org/docs/app/guides/third-party-libraries) -- Official guide
+- [Next.js Metadata & OG Images](https://nextjs.org/docs/app/getting-started/metadata-and-og-images) -- Built-in metadata system
+- [Next.js generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata) -- API reference
+- [Next.js ImageResponse](https://nextjs.org/docs/app/api-reference/functions/image-response) -- OG image generation
+- [Next.js sitemap.ts Convention](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) -- Built-in sitemap
+- [Next.js opengraph-image Convention](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/opengraph-image) -- File-based OG images
+- [GSAP Standard License](https://gsap.com/community/standard-license/) -- Free for commercial use since May 2025
 
-### PyPI / npm (HIGH confidence, version verification)
-- [ReportLab on PyPI](https://pypi.org/project/reportlab/) -- v4.4.9, Jan 2026
-- [python-docx on PyPI](https://pypi.org/project/python-docx/) -- v1.2.0
-- [FastAPI on PyPI](https://pypi.org/project/fastapi/) -- v0.128.0, Dec 2025
-- [SQLModel on PyPI](https://pypi.org/project/sqlmodel/) -- v0.0.31
-- [Alembic on PyPI](https://pypi.org/project/alembic/) -- v1.18.2, Jan 2026
-- [Pydantic on PyPI](https://pypi.org/project/pydantic/) -- v2.12.5
-- [WeasyPrint on PyPI](https://pypi.org/project/weasyprint/) -- v68.0, Jan 2026
-- [Next.js on npm](https://www.npmjs.com/package/next) -- v16.1.2
-- [Zustand on npm](https://www.npmjs.com/package/zustand) -- v5.0.10
-- [Zod on npm](https://www.npmjs.com/package/zod) -- v4.3.5
-- [React Hook Form on npm](https://www.npmjs.com/package/react-hook-form) -- v7.71.1
-- [TanStack Query on npm](https://www.npmjs.com/package/@tanstack/react-query) -- v5.90.19
-
-### Community Research (MEDIUM confidence)
-- [Composable Form Handling in 2025](https://makersden.io/blog/composable-form-handling-in-2025-react-hook-form-tanstack-form-and-beyond) -- Form library comparison
-- [Reactive Resume GitHub](https://github.com/AmruthPillai/Reactive-Resume) -- Competitor tech stack analysis
-- [Reactive Resume Tech Stack Docs](https://docs.rxresu.me/engineering/tech-stack) -- Detailed stack breakdown
-- [GPT-4.1 Mini vs GPT-4o Mini](https://docsbot.ai/models/compare/gpt-4o-mini/gpt-4-1-mini) -- Model comparison
-- [GPT-4.1 Nano vs GPT-4o Mini](https://docsbot.ai/models/compare/gpt-4-1-nano/gpt-4o-mini) -- Budget model comparison
-- [Auth.js joins Better Auth](https://www.better-auth.com/blog/authjs-joins-better-auth) -- NextAuth/Auth.js status
-- [FastAPI Discussion: python-jose abandonment](https://github.com/fastapi/fastapi/discussions/11345) -- JWT library recommendation
-- [pwdlib introduction](https://www.francoisvoron.com/blog/introducing-pwdlib-a-modern-password-hash-helper-for-python) -- Password hashing modernization
-- [Zundo GitHub](https://github.com/charkour/zundo) -- Undo/redo for Zustand
-- [Python PDF Generation Comparison (2025)](https://templated.io/blog/generate-pdfs-in-python-with-libraries/) -- PDF library landscape
-- [Railway vs Render (2026)](https://northflank.com/blog/railway-vs-render) -- Hosting platform comparison
-
-### LOW Confidence (needs validation)
-- Railway EU data residency capabilities -- Verify during setup that Railway supports eu-west region for both compute and PostgreSQL
-- SQLModel production readiness at scale -- 0.0.x versioning is concerning despite wide usage. Validate with production load testing.
-- @uiw/react-md-editor as the markdown editor choice -- May need evaluation against a custom textarea + react-markdown approach during implementation
+### Community / Verified Sources (MEDIUM confidence)
+- [FastAPI Stripe Integration Tutorial (FastSaaS, Oct 2025)](https://www.fast-saas.com/blog/fastapi-stripe-integration/) -- FastAPI + Stripe patterns
+- [Stripe + Next.js 15 Complete Guide (Pedro Alonso, Oct 2025)](https://www.pedroalonso.net/blog/stripe-nextjs-complete-guide-2025/) -- Server Actions approach (reference, not used since our backend is FastAPI)
+- [GA4 for Next.js 16 (Medium)](https://medium.com/@aashari/google-analytics-ga4-implementation-guide-for-next-js-16-a7bbf267dbaa) -- Implementation guide
+- [Product Hunt Preparing for Launch](https://www.producthunt.com/launch/preparing-for-launch) -- Official PH launch guide
+- [Product Hunt Launch Checklist 2025 (Whale)](https://usewhale.io/blog/product-hunt-launch-checklist/) -- Asset specs and requirements
+- [PostHog vs Plausible (2025)](https://vemetric.com/blog/posthog-vs-plausible) -- Analytics comparison
+- [Ultimate Next.js Metadata Guide 2025 (Boaris)](https://www.boar.is/p/nextjs-metadata) -- Metadata best practices
+- [Framer Motion + Tailwind 2025 Stack](https://dev.to/manukumar07/framer-motion-tailwind-the-2025-animation-stack-1801) -- Animation patterns
+- [Stripe Pricing Table Docs](https://docs.stripe.com/payments/checkout/pricing-table) -- Why we chose not to use it
+- [OG Image Best Practices](https://www.opengraph.xyz/) -- 1200x630 standard, testing tools
+- [GSAP Free for Commercial Use (CSS-Tricks)](https://css-tricks.com/gsap-is-now-completely-free-even-for-commercial-use/) -- License change context
