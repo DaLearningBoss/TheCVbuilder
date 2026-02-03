@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { X } from "lucide-react";
 import type { TemplateCustomization } from "@/lib/templates";
+import { useAuth } from "@/lib/auth";
 import { TemplateCatalog } from "@/components/template-catalog/template-catalog";
 import { TemplateCustomizer } from "@/components/template-catalog/template-customizer";
+import { UpgradeModal } from "@/components/upgrade-modal";
 
 // ---------- Props ----------
 
@@ -27,6 +29,21 @@ export function TemplateDrawer({
   onSelectTemplate,
   onCustomizationChange,
 }: TemplateDrawerProps) {
+  const { isPro } = useAuth();
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const [selectedProTemplate, setSelectedProTemplate] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+
+  const handleProTemplateClick = useCallback(
+    (templateId: string, templateName: string) => {
+      setSelectedProTemplate({ id: templateId, name: templateName });
+      setUpgradeModalOpen(true);
+    },
+    []
+  );
+
   const handleClose = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -103,6 +120,8 @@ export function TemplateDrawer({
             <TemplateCatalog
               selectedTemplateId={selectedTemplateId}
               onSelectTemplate={onSelectTemplate}
+              isPro={isPro}
+              onProTemplateClick={handleProTemplateClick}
             />
 
             {/* Divider */}
@@ -117,6 +136,14 @@ export function TemplateDrawer({
           </div>
         </div>
       </div>
+
+      {/* Upgrade modal */}
+      <UpgradeModal
+        isOpen={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
+        feature="template"
+        templateName={selectedProTemplate?.name}
+      />
     </>
   );
 }

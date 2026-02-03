@@ -9,6 +9,7 @@ export const executivePremium: TemplateConfig = {
     category: "executive",
     thumbnail:
       "linear-gradient(135deg, #1e293b 0%, #334155 45%, #f1f5f9 45%, #ffffff 100%)",
+    tier: "pro",
   },
   typography: {
     fontFamily: "Georgia, Cambria, serif",

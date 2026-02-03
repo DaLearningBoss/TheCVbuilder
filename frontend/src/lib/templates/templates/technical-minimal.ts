@@ -9,6 +9,7 @@ export const technicalMinimal: TemplateConfig = {
     category: "technical",
     thumbnail:
       "linear-gradient(135deg, #475569 0%, #64748b 30%, #f1f5f9 30%, #ffffff 100%)",
+    tier: "pro",
   },
   typography: {
     fontFamily: "Calibri, 'Gill Sans', sans-serif",

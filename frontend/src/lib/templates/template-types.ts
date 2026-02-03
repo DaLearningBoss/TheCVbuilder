@@ -1,6 +1,7 @@
 // ---------- Template Type System ----------
 
 export type TemplateCategory = "corporate" | "technical" | "creative" | "executive";
+export type TemplateTier = "free" | "pro";
 
 export interface TemplateMeta {
   id: string;
@@ -8,6 +9,7 @@ export interface TemplateMeta {
   description: string;
   category: TemplateCategory;
   thumbnail: string; // CSS gradient string for catalog preview (no image files)
+  tier: TemplateTier; // "free" templates available to all, "pro" requires subscription
 }
 
 export interface TemplateTypography {

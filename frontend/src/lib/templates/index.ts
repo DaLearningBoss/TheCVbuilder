@@ -1,6 +1,7 @@
 // Template type system
 export type {
   TemplateCategory,
+  TemplateTier,
   TemplateMeta,
   TemplateTypography,
   TemplateSpacing,

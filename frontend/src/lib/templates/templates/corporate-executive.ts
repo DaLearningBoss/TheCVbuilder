@@ -9,6 +9,7 @@ export const corporateExecutive: TemplateConfig = {
     category: "corporate",
     thumbnail:
       "linear-gradient(135deg, #2d3748 0%, #4a5568 40%, #edf2f7 40%, #f7fafc 100%)",
+    tier: "pro",
   },
   typography: {
     fontFamily: "Calibri, 'Gill Sans', sans-serif",

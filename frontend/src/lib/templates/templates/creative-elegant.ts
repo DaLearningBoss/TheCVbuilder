@@ -9,6 +9,7 @@ export const creativeElegant: TemplateConfig = {
     category: "creative",
     thumbnail:
       "linear-gradient(135deg, #be185d 0%, #ec4899 40%, #fdf2f8 40%, #ffffff 100%)",
+    tier: "pro",
   },
   typography: {
     fontFamily: "Garamond, 'Times New Roman', serif",

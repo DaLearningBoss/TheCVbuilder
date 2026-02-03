@@ -9,6 +9,7 @@ export const creativeBold: TemplateConfig = {
     category: "creative",
     thumbnail:
       "linear-gradient(135deg, #4338ca 0%, #6366f1 45%, #eef2ff 45%, #ffffff 100%)",
+    tier: "free",
   },
   typography: {
     fontFamily: "Verdana, Geneva, sans-serif",

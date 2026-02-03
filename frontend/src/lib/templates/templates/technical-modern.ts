@@ -9,6 +9,7 @@ export const technicalModern: TemplateConfig = {
     category: "technical",
     thumbnail:
       "linear-gradient(135deg, #0d9488 0%, #14b8a6 35%, #f0fdfa 35%, #ffffff 100%)",
+    tier: "free",
   },
   typography: {
     fontFamily: "Helvetica, Arial, sans-serif",

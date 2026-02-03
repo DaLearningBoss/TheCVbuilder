@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { X, Sparkles, Loader2 } from "lucide-react";
+import { X, Sparkles, Loader2, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   analyzeJobDescription,
   type AnalyzeJDResponse,
 } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { UpgradeModal } from "@/components/upgrade-modal";
 import type { CVContent } from "@/lib/cv-types";
 
 interface JDTailoringDrawerProps {
@@ -22,10 +24,12 @@ export function JDTailoringDrawer({
   cvContent,
   targetRole,
 }: JDTailoringDrawerProps) {
+  const { isPro } = useAuth();
   const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<AnalyzeJDResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
   const handleClose = useCallback(
     (e: React.MouseEvent) => {
@@ -61,6 +65,11 @@ export function JDTailoringDrawer({
   }, [isOpen]);
 
   const handleAnalyze = async () => {
+    if (!isPro) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setResults(null);
@@ -71,8 +80,14 @@ export function JDTailoringDrawer({
         targetRole
       );
       setResults(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+    } catch (err: unknown) {
+      // Handle Pro required error
+      const apiError = err as { status?: number; body?: { error?: string } };
+      if (apiError?.status === 403 && apiError?.body?.error === "pro_required") {
+        setUpgradeModalOpen(true);
+      } else {
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      }
     } finally {
       setLoading(false);
     }
@@ -147,10 +162,12 @@ export function JDTailoringDrawer({
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
+              ) : !isPro ? (
+                <Crown className="h-4 w-4" />
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {loading ? "Analyzing..." : "Analyze Match"}
+              {loading ? "Analyzing..." : !isPro ? "Analyze Match (Pro)" : "Analyze Match"}
             </Button>
 
             {jobDescription.trim().length > 0 &&
@@ -250,6 +267,13 @@ export function JDTailoringDrawer({
           </div>
         </div>
       </div>
+
+      {/* Upgrade modal */}
+      <UpgradeModal
+        isOpen={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
+        feature="ai"
+      />
     </>
   );
 }

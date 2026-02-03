@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import { X, Upload, FileText, Loader2, ArrowLeft, Check } from "lucide-react";
+import { X, Upload, FileText, Loader2, ArrowLeft, Check, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseCVFromText, parseCVFromFile } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { UpgradeModal } from "@/components/upgrade-modal";
 import {
   CV_SECTIONS,
   SECTION_LABELS,
@@ -100,6 +102,7 @@ export function ImportCVDrawer({
   existingContent,
   onImport,
 }: ImportCVDrawerProps) {
+  const { isPro } = useAuth();
   const [step, setStep] = useState<Step>("input");
   const [inputTab, setInputTab] = useState<InputTab>("paste");
   const [pasteText, setPasteText] = useState("");
@@ -108,6 +111,7 @@ export function ImportCVDrawer({
   const [parsedContent, setParsedContent] = useState<CVContent | null>(null);
   const [selectedSections, setSelectedSections] = useState<Set<SectionKey>>(new Set());
   const [isDragging, setIsDragging] = useState(false);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Reset state when drawer opens
@@ -192,6 +196,12 @@ export function ImportCVDrawer({
   };
 
   const handleParse = async () => {
+    // Check if user is Pro before parsing (AI feature)
+    if (!isPro) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+
     setError(null);
     setStep("parsing");
 
@@ -228,9 +238,16 @@ export function ImportCVDrawer({
       }
       setSelectedSections(withData);
       setStep("preview");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setStep("input");
+    } catch (err: unknown) {
+      // Handle Pro required error
+      const apiError = err as { status?: number; body?: { error?: string } };
+      if (apiError?.status === 403 && apiError?.body?.error === "pro_required") {
+        setUpgradeModalOpen(true);
+        setStep("input");
+      } else {
+        setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+        setStep("input");
+      }
     }
   };
 
@@ -445,8 +462,12 @@ export function ImportCVDrawer({
                 disabled={!canParse}
                 className="w-full"
               >
-                <Loader2 className="h-4 w-4 hidden" />
-                Parse CV
+                {!isPro ? (
+                  <Crown className="h-4 w-4" />
+                ) : (
+                  <Loader2 className="h-4 w-4 hidden" />
+                )}
+                {!isPro ? "Parse CV (Pro)" : "Parse CV"}
               </Button>
             </div>
           )}
@@ -530,6 +551,13 @@ export function ImportCVDrawer({
           )}
         </div>
       </div>
+
+      {/* Upgrade modal */}
+      <UpgradeModal
+        isOpen={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
+        feature="ai"
+      />
     </>
   );
 }

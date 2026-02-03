@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles, Check } from "lucide-react";
+import { Loader2, Sparkles, Check, Crown } from "lucide-react";
 import { improveBullet, type BulletSuggestion } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { UpgradeModal } from "@/components/upgrade-modal";
 
 const TONES = [
   { value: "conservative", label: "Conservative" },
@@ -24,22 +26,35 @@ export function BulletImprover({
   onAccept,
   onClose,
 }: BulletImproverProps) {
+  const { isPro } = useAuth();
   const [tone, setTone] = useState("modern");
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<BulletSuggestion[] | null>(
     null
   );
   const [error, setError] = useState<string | null>(null);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
   const generate = async () => {
+    if (!isPro) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setSuggestions(null);
     try {
       const res = await improveBullet(bullet, context, tone);
       setSuggestions(res.suggestions);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+    } catch (err: unknown) {
+      // Handle Pro required error
+      const apiError = err as { status?: number; body?: { error?: string } };
+      if (apiError?.status === 403 && apiError?.body?.error === "pro_required") {
+        setUpgradeModalOpen(true);
+      } else {
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      }
     } finally {
       setLoading(false);
     }
@@ -72,10 +87,12 @@ export function BulletImprover({
         >
           {loading ? (
             <Loader2 className="h-3 w-3 animate-spin" />
+          ) : !isPro ? (
+            <Crown className="h-3 w-3" />
           ) : (
             <Sparkles className="h-3 w-3" />
           )}
-          {loading ? "Generating..." : "Improve"}
+          {loading ? "Generating..." : !isPro ? "Improve (Pro)" : "Improve"}
         </Button>
       </div>
 
@@ -130,6 +147,13 @@ export function BulletImprover({
           Keep original
         </Button>
       </div>
+
+      {/* Upgrade modal */}
+      <UpgradeModal
+        isOpen={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
+        feature="ai"
+      />
     </div>
   );
 }

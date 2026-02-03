@@ -9,6 +9,8 @@ import { TemplateCard } from "./template-card";
 interface TemplateCatalogProps {
   selectedTemplateId: string;
   onSelectTemplate: (templateId: string) => void;
+  isPro?: boolean;
+  onProTemplateClick?: (templateId: string, templateName: string) => void;
 }
 
 const TABS: Array<{ label: string; value: TemplateCategory | "all" }> = [
@@ -22,6 +24,8 @@ const TABS: Array<{ label: string; value: TemplateCategory | "all" }> = [
 export function TemplateCatalog({
   selectedTemplateId,
   onSelectTemplate,
+  isPro = true,
+  onProTemplateClick,
 }: TemplateCatalogProps) {
   const [activeTab, setActiveTab] = useState<TemplateCategory | "all">("all");
 
@@ -61,6 +65,8 @@ export function TemplateCatalog({
             template={template}
             isSelected={selectedTemplateId === template.meta.id}
             onSelect={onSelectTemplate}
+            isPro={isPro}
+            onProTemplateClick={onProTemplateClick}
           />
         ))}
       </div>

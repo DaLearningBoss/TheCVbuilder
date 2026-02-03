@@ -1,12 +1,15 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { Crown, Lock } from "lucide-react";
 import type { TemplateConfig } from "@/lib/templates";
 
 interface TemplateCardProps {
   template: TemplateConfig;
   isSelected: boolean;
   onSelect: (id: string) => void;
+  isPro?: boolean;
+  onProTemplateClick?: (templateId: string, templateName: string) => void;
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -20,16 +23,29 @@ export function TemplateCard({
   template,
   isSelected,
   onSelect,
+  isPro = true,
+  onProTemplateClick,
 }: TemplateCardProps) {
   const { meta, typography, colors } = template;
+  const isProTemplate = meta.tier === "pro";
+  const isLocked = isProTemplate && !isPro;
+
+  const handleClick = () => {
+    if (isLocked && onProTemplateClick) {
+      onProTemplateClick(meta.id, meta.name);
+    } else {
+      onSelect(meta.id);
+    }
+  };
 
   return (
     <button
       type="button"
-      onClick={() => onSelect(meta.id)}
+      onClick={handleClick}
       className={cn(
         "group relative flex flex-col rounded-lg border bg-card text-left shadow-sm transition-all hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isSelected && "ring-2 ring-primary border-primary"
+        isSelected && !isLocked && "ring-2 ring-primary border-primary",
+        isLocked && "cursor-pointer"
       )}
     >
       {/* Thumbnail area with stylized preview */}
@@ -90,8 +106,25 @@ export function TemplateCard({
           </div>
         </div>
 
+        {/* Pro badge */}
+        {isProTemplate && (
+          <div className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-2 py-0.5 text-xs font-semibold text-white shadow">
+            <Crown className="h-3 w-3" />
+            Pro
+          </div>
+        )}
+
+        {/* Lock overlay for non-Pro users */}
+        {isLocked && (
+          <div className="absolute inset-3 flex items-center justify-center rounded bg-black/40">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow">
+              <Lock className="h-5 w-5 text-gray-700" />
+            </div>
+          </div>
+        )}
+
         {/* Selected checkmark overlay */}
-        {isSelected && (
+        {isSelected && !isLocked && (
           <div className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
             <svg
               xmlns="http://www.w3.org/2000/svg"

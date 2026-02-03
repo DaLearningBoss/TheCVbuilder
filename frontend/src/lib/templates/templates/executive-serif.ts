@@ -9,6 +9,7 @@ export const executiveSerif: TemplateConfig = {
     category: "executive",
     thumbnail:
       "linear-gradient(135deg, #92400e 0%, #b45309 35%, #fffbeb 35%, #ffffff 100%)",
+    tier: "free",
   },
   typography: {
     fontFamily: "'Times New Roman', Times, serif",
