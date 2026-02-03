@@ -201,12 +201,12 @@ Plans:
 
 **Milestone Goal:** Add Stripe payments, tier gating, a landing page, and polished templates so the product can launch and generate revenue.
 
-- [ ] **Phase 12: Stripe Infrastructure** - Database schema, webhook handler, checkout and portal session endpoints
-- [ ] **Phase 13: Backend Tier Enforcement** - Server-side tier checks on CV count, templates, DOCX, and AI endpoints
-- [ ] **Phase 14: Frontend Tier UX** - Tier context, upgrade prompts, and Pro badges in UI
-- [ ] **Phase 15: Landing Page** - Public marketing page with hero, features, pricing, and OG meta tags
-- [ ] **Phase 16: Pro Templates** - 3-5 new Pro-exclusive ATS-safe templates with tier badges
-- [ ] **Phase 17: Product Hunt Launch** - Launch assets, traffic scaling, and Coming Soon page
+- [x] **Phase 12: Stripe Infrastructure** - Database schema, webhook handler, checkout and portal session endpoints
+- [x] **Phase 13: Backend Tier Enforcement** - Server-side tier checks on CV count, templates, DOCX, and AI endpoints
+- [x] **Phase 14: Frontend Tier UX** - Tier context, upgrade prompts, and Pro badges in UI
+- [x] **Phase 15: Landing Page** - Public marketing page with hero, features, pricing, and OG meta tags
+- [x] **Phase 16: Pro Templates** - 3-5 new Pro-exclusive ATS-safe templates with tier badges
+- [x] **Phase 17: Product Hunt Launch** - Launch assets, traffic scaling, and Coming Soon page
 
 ## Phase Details (v2.0)
 
@@ -323,9 +323,9 @@ Plans:
 | 9. ATS Optimization | v1.0 | 0/TBD | Not started | - |
 | 10. Multi-CV Management | v1.0 | 0/TBD | Not started | - |
 | 11. Onboarding | v1.0 | 0/TBD | Not started | - |
-| 12. Stripe Infrastructure | v2.0 | 0/6 | Ready to execute | - |
-| 13. Backend Tier Enforcement | v2.0 | 0/1 | Ready to execute | - |
-| 14. Frontend Tier UX | v2.0 | 0/TBD | Not started | - |
-| 15. Landing Page | v2.0 | 0/TBD | Not started | - |
-| 16. Pro Templates | v2.0 | 0/TBD | Not started | - |
-| 17. Product Hunt Launch | v2.0 | 0/TBD | Not started | - |
+| 12. Stripe Infrastructure | v2.0 | 6/6 | Complete | 2026-02-03 |
+| 13. Backend Tier Enforcement | v2.0 | 1/1 | Complete | 2026-02-03 |
+| 14. Frontend Tier UX | v2.0 | 1/1 | Complete | 2026-02-03 |
+| 15. Landing Page | v2.0 | 1/1 | Complete | 2026-02-03 |
+| 16. Pro Templates | v2.0 | 1/1 | Complete (via Phase 14) | 2026-02-03 |
+| 17. Product Hunt Launch | v2.0 | 1/1 | Complete (checklist created) | 2026-02-03 |

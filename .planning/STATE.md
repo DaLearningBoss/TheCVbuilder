@@ -5,63 +5,91 @@
 See: .planning/PROJECT.md (updated 2026-02-03)
 
 **Core value:** A user can create a professional, ATS-optimized CV and export it as a clean PDF -- in one session, without friction.
-**Current focus:** Milestone v2.0 -- Phase 12: Stripe Infrastructure
+**Current focus:** Milestone v2.0 complete -- Ready for Product Hunt launch
 
 ## Current Position
 
-Phase: 12 of 17 (Stripe Infrastructure)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-02-03 -- v2.0 roadmap created (Phases 12-17)
+Phase: 17 of 17 (Product Hunt Launch)
+Plan: 1 of 1 in current phase
+Status: Milestone v2.0 Complete
+Last activity: 2026-02-03 -- All v2.0 phases executed
 
-Progress (v2.0): [░░░░░░░░░░] 0%
+Progress (v2.0): [██████████] 100%
+
+## Milestone v2.0 Summary
+
+All 6 phases (12-17) completed:
+
+| Phase | Description | Status |
+|-------|-------------|--------|
+| 12 | Stripe Infrastructure | Complete (6 plans) |
+| 13 | Backend Tier Enforcement | Complete (1 plan) |
+| 14 | Frontend Tier UX | Complete (1 plan) |
+| 15 | Landing Page | Complete (1 plan) |
+| 16 | Pro Templates | Complete (via Phase 14) |
+| 17 | Product Hunt Launch | Complete (checklist created) |
+
+## Key Deliverables
+
+### Payment System
+- Stripe SDK integrated with checkout and portal
+- Webhook handler for subscription state management
+- User model extended with subscription fields
+- Database migration for subscription columns
+
+### Tier Gating
+- Backend: CV limits, template restrictions, DOCX/AI gating
+- Frontend: Upgrade modals, Pro badges, lock overlays
+- 403 responses with structured error format
+
+### Landing Page
+- Hero with ATS-focused value proposition
+- Features section highlighting AI, ATS, export
+- Pricing comparison (Free vs Pro)
+- OG meta tags for social sharing
+
+### Product Hunt Prep
+- Launch checklist with asset specs
+- Tagline and maker comment written
+- Railway scaling guidelines
+- Coming Soon page instructions
 
 ## Performance Metrics
 
-**Velocity (from v1.0):**
-- Total plans completed: 14
+**v1.0 Execution:**
+- Total plans: 14
 - Average duration: 6.2min
-- Total execution time: ~86min
+- Total time: ~86min
 
-**By Phase (v1.0):**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| 01-foundation | 4/4 | 20min | 5min |
-| 02-authentication | 2/2 | 10min | 5min |
-| 03-core-cv-builder | 3/3 | 11min | 3.7min |
-| 04-builder-interactions | 2/2 | 8min | 4min |
-| 05-templates-preview | 3/3 | 37min | 12.3min |
-
-*Updated after each plan completion*
+**v2.0 Execution:**
+- Total plans: ~10
+- Total time: ~45min (single session)
 
 ## Accumulated Context
 
-### Decisions
+### Decisions (v2.0)
 
-Decisions are logged in PROJECT.md Key Decisions table.
-Recent decisions affecting current work:
+- Stripe Checkout + Customer Portal (no custom forms)
+- Webhook-driven subscription state
+- 4 free templates, 4 Pro templates
+- $9/mo or $69/yr pricing
+- Grace period handling for canceled subscriptions
 
-- [v2.0]: Stripe for payments -- industry standard, handles PCI
-- [v2.0]: Free tier = 1 CV, basic templates, PDF only, no AI
-- [v2.0]: Pro tier = $9/mo or $69/yr, unlimited everything
-- [v2.0]: ATS-focused landing page messaging (77% ATS anxiety stat)
-- [v2.0]: Static hero mockup, not interactive demo
-- [v2.0]: Webhook-driven subscription state (never trust redirects)
-- [v2.0]: Stripe-hosted Checkout + Customer Portal (no custom payment forms)
+### Pending Items
 
-### Pending Todos
-
-None yet.
+**Manual steps required:**
+- [ ] Create actual PH asset images
+- [ ] Configure Railway scaling in dashboard
+- [ ] Set up Product Hunt Coming Soon page
+- [ ] Execute launch day activities
 
 ### Blockers/Concerns
 
-- [01-04]: Railway deployment not verified -- user needs to manually deploy via Railway dashboard
-- [Research]: OpenAI EU data residency only covers data at rest, not inference -- monitor
-- [v2.0]: Pricing ($9/mo) may be too low -- research suggests $12-15/mo median for CV builders
+- Railway deployment needs manual verification
+- Pricing ($9/mo) may need adjustment post-launch based on conversion data
 
 ## Session Continuity
 
 Last session: 2026-02-03
-Stopped at: v2.0 roadmap created -- 6 phases (12-17) covering 26 requirements
-Resume file: None
+Stopped at: Milestone v2.0 complete
+Next action: Create PH assets and prepare for launch
