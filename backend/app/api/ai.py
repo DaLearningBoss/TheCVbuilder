@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, field_validator
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_pro
 from app.core.config import settings
 from app.models.user import User
 from app.services.ai_service import improve_bullet
@@ -54,7 +54,7 @@ class ImproveBulletResponse(BaseModel):
 @router.post("/improve-bullet", response_model=ImproveBulletResponse)
 def improve_bullet_endpoint(
     body: ImproveBulletRequest,
-    _user: User = Depends(get_current_user),
+    _user: User = Depends(require_pro),
 ):
     if not settings.OPENAI_API_KEY:
         raise HTTPException(
@@ -117,7 +117,7 @@ class AnalyzeJDResponse(BaseModel):
 @router.post("/analyze-jd", response_model=AnalyzeJDResponse)
 def analyze_jd_endpoint(
     body: AnalyzeJDRequest,
-    _user: User = Depends(get_current_user),
+    _user: User = Depends(require_pro),
 ):
     if not settings.OPENAI_API_KEY:
         raise HTTPException(
@@ -172,7 +172,7 @@ class SuggestGapFramingResponse(BaseModel):
 @router.post("/suggest-gap-framing", response_model=SuggestGapFramingResponse)
 def suggest_gap_framing_endpoint(
     body: SuggestGapFramingRequest,
-    _user: User = Depends(get_current_user),
+    _user: User = Depends(require_pro),
 ):
     if not settings.OPENAI_API_KEY:
         raise HTTPException(
@@ -228,7 +228,7 @@ class ParseCVResponse(BaseModel):
 @router.post("/parse-cv/text", response_model=ParseCVResponse)
 def parse_cv_text_endpoint(
     body: ParseCVTextRequest,
-    _user: User = Depends(get_current_user),
+    _user: User = Depends(require_pro),
 ):
     if not settings.OPENAI_API_KEY:
         raise HTTPException(
@@ -257,7 +257,7 @@ def parse_cv_text_endpoint(
 @router.post("/parse-cv/file", response_model=ParseCVResponse)
 async def parse_cv_file_endpoint(
     file: UploadFile = File(...),
-    _user: User = Depends(get_current_user),
+    _user: User = Depends(require_pro),
 ):
     if not settings.OPENAI_API_KEY:
         raise HTTPException(

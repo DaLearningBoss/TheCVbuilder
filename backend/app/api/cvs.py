@@ -5,12 +5,16 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, is_pro_user
 from app.core.database import get_session
 from app.models.cv import CV
 from app.models.user import User
+from app.services.templates import is_template_pro
 
 router = APIRouter(prefix="/cvs", tags=["cvs"])
+
+# Tier limits
+FREE_CV_LIMIT = 1
 
 
 # ---------- Schemas ----------
@@ -65,6 +69,23 @@ def create_cv(
     current_user: User = Depends(get_current_user),
     session: Session = Depends(get_session),
 ):
+    # Check CV limit for free users
+    if not is_pro_user(current_user):
+        cv_count = session.exec(
+            select(CV).where(CV.user_id == current_user.id)
+        ).all()
+        if len(cv_count) >= FREE_CV_LIMIT:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "cv_limit_reached",
+                    "message": f"Free users can create up to {FREE_CV_LIMIT} CV. Upgrade to Pro for unlimited CVs.",
+                    "upgrade_url": "/settings/subscription",
+                    "current_count": len(cv_count),
+                    "limit": FREE_CV_LIMIT
+                }
+            )
+
     cv = CV(
         user_id=current_user.id,
         title=body.title,
@@ -97,6 +118,19 @@ def update_cv(
     cv = session.exec(select(CV).where(CV.id == cv_id)).first()
     if cv is None or cv.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="CV not found")
+
+    # Check template tier if template_id is being changed
+    if body.template_id is not None and body.template_id != cv.template_id:
+        if not is_pro_user(current_user) and is_template_pro(body.template_id):
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "pro_template_required",
+                    "message": "This template requires a Pro subscription",
+                    "upgrade_url": "/settings/subscription",
+                    "template_id": body.template_id
+                }
+            )
 
     update_data = body.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -132,6 +166,23 @@ def duplicate_cv(
     cv = session.exec(select(CV).where(CV.id == cv_id)).first()
     if cv is None or cv.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="CV not found")
+
+    # Check CV limit for free users
+    if not is_pro_user(current_user):
+        cv_count = session.exec(
+            select(CV).where(CV.user_id == current_user.id)
+        ).all()
+        if len(cv_count) >= FREE_CV_LIMIT:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "cv_limit_reached",
+                    "message": f"Free users can create up to {FREE_CV_LIMIT} CV. Upgrade to Pro for unlimited CVs.",
+                    "upgrade_url": "/settings/subscription",
+                    "current_count": len(cv_count),
+                    "limit": FREE_CV_LIMIT
+                }
+            )
 
     new_cv = CV(
         user_id=current_user.id,

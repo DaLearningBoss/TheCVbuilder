@@ -399,6 +399,25 @@ TEMPLATES: dict[str, TemplateConfig] = {
 
 DEFAULT_TEMPLATE_ID = "corporate-classic"
 
+# Template tier configuration
+# Free users get 4 templates (one per category)
+FREE_TEMPLATES = frozenset({
+    "corporate-classic",   # Corporate category free option
+    "technical-modern",    # Technical category free option
+    "creative-bold",       # Creative category free option
+    "executive-serif",     # Executive category free option
+})
+
+
+def is_template_free(template_id: str) -> bool:
+    """Check if a template is available to free users."""
+    return template_id in FREE_TEMPLATES
+
+
+def is_template_pro(template_id: str) -> bool:
+    """Check if a template requires Pro subscription."""
+    return template_id in TEMPLATES and template_id not in FREE_TEMPLATES
+
 
 def get_template(template_id: str) -> TemplateConfig:
     """Look up a template by ID, falling back to corporate-classic."""

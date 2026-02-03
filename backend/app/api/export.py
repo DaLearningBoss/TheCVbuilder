@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_pro
 from app.core.database import get_session
 from app.models.cv import CV
 from app.models.user import User
@@ -68,10 +68,10 @@ def export_pdf(
 def export_docx(
     cv_id: uuid.UUID,
     body: ExportRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_pro),
     session: Session = Depends(get_session),
 ):
-    """Export a CV as DOCX."""
+    """Export a CV as DOCX. Requires Pro subscription."""
     cv = _get_cv_or_404(cv_id, current_user, session)
 
     docx_buf = generate_docx(
